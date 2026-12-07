@@ -1,0 +1,128 @@
+/* ==========================================================================
+   Dashboard - SB Admin 2 + Prometheus
+   ========================================================================== */
+
+:root {
+  --sidebar-width: 250px;
+  /* Calculamos la altura de tu navbar (aprox 76px) para que el menú no lo tape */
+  --header-height: 76px;
+  --fire-orange: #f97316;
+}
+
+/* Contenedor principal */
+#layoutSidenav {
+  display: flex;
+  min-height: calc(100vh - var(--header-height));
+  position: relative;
+}
+
+/* Barra Lateral */
+#layoutSidenav_nav {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  background-color: #1a1e23;
+  transition: width 0.2s ease-in-out, transform 0.2s ease-in-out;
+  overflow: hidden;
+}
+
+/* Contenido */
+#layoutSidenav_content {
+  flex-grow: 1;
+  min-width: 0;
+  background-color: #f4f6f9;
+  transition: margin 0.2s ease-in-out;
+}
+
+/* --- SIDEBAR (MENÚ) --- */
+.sb-sidenav {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.sb-sidenav-menu {
+  flex: 1 1 auto;
+  overflow-y: auto;
+}
+
+.sb-sidenav .nav {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+
+.sb-sidenav-menu-heading {
+  padding: 1.25rem 1rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.sb-sidenav .nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.sb-sidenav .nav-link:hover,
+.sb-sidenav .nav-link.active {
+  color: #ffffff;
+  background-color: rgba(249, 115, 22, 0.15);
+  border-left: 3px solid var(--fire-orange);
+}
+
+.sb-sidenav-footer {
+  padding: 1rem;
+  background-color: #13161a;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* --- COLAPSO DEL MENÚ --- */
+/* Cuando el body tiene esta clase, ocultamos la barra */
+body.sb-sidenav-toggled #layoutSidenav_nav {
+  width: 0;
+  /* O puedes usar transform: translateX(-100%); */
+}
+
+/* --- ESTILOS DE LAS TARJETAS KPI --- */
+.bg-primary { background-color: #0d6efd !important; color: white !important; }
+.bg-warning { background-color: #ffc107 !important; color: white !important; }
+.bg-success { background-color: #198754 !important; color: white !important; }
+.bg-danger  { background-color: #dc3545 !important; color: white !important; }
+
+.card {
+  border: none;
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  margin-bottom: 1.5rem;
+}
+
+.card-header {
+  background-color: #fff;
+  border-bottom: 1px solid rgba(0,0,0,.08);
+  font-weight: 600;
+  padding: 1rem;
+}
+
+/* --- RESPONSIVE --- */
+@media (max-width: 991.98px) {
+  /* En móviles, por defecto el menú está oculto */
+  #layoutSidenav_nav {
+    transform: translateX(-100%);
+    position: absolute;
+    height: 100%;
+    z-index: 1000;
+  }
+  
+  /* Al darle al botón, se muestra deslizándose */
+  body.sb-sidenav-toggled #layoutSidenav_nav {
+    transform: translateX(0);
+    width: var(--sidebar-width);
+  }
+}

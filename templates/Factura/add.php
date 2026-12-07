@@ -1,0 +1,35 @@
+<?php
+/**
+ * @var \App\View\AppView $this
+ * @var \App\Model\Entity\Factura $facturaEntity
+ */
+?>
+<div class="row">
+    <aside class="column">
+        <div class="side-nav">
+            <h4 class="heading"><?= __('Actions') ?></h4>
+            <?= $this->Html->link(__('List Factura'), ['action' => 'index'], ['class' => 'side-nav-item']) ?>
+        </div>
+    </aside>
+    <div class="column column-80">
+        <div class="factura form content">
+            <?= $this->Form->create($facturaEntity) ?>
+            <fieldset>
+                <legend><?= __('Add Factura') ?></legend>
+                <?php
+                    echo $this->Form->control('dni');
+                    echo $this->Form->control('idcita');
+                    echo $this->Form->control('numero_factura');
+                    echo $this->Form->control('tipo_comprobante');
+                    echo $this->Form->control('subtotal');
+                    echo $this->Form->control('igv');
+                    echo $this->Form->control('total');
+                    echo $this->Form->control('fecha_emision');
+                    echo $this->Form->control('estado_sunat');
+                ?>
+            </fieldset>
+            <?= $this->Form->button(__('Submit')) ?>
+            <?= $this->Form->end() ?>
+        </div>
+    </div>
+</div>
