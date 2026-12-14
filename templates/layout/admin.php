@@ -12,6 +12,7 @@ $currentPath = '/' . trim($currentPath, '/');
 if ($currentPath === '') {
     $currentPath = '/';
 }
+$currentController = strtolower((string)$this->request->getParam('controller'));
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -97,25 +98,23 @@ if ($currentPath === '') {
                             <span>📊</span> Dashboard
                         </a>
 
-                        <div class="sb-sidenav-menu-heading">Gestión Clínica</div>
-                        <a class="nav-link" href="#"><span>👥</span> Pacientes</a>
-                        <a class="nav-link" href="#"><span>🩺</span> Médicos</a>
-                        <a class="nav-link" href="#"><span>📅</span> Citas</a>
-                        <a class="nav-link" href="#"><span>❤️</span> Triajes</a>
-
-                        <div class="sb-sidenav-menu-heading">Administración</div>
-                        <a class="nav-link" href="#"><span>💵</span> Facturación</a>
-                        <a class="nav-link" href="#"><span>💊</span> Farmacia</a>
-                        
-                        <div class="sb-sidenav-menu-heading">Sistema</div>
-                        <a class="nav-link <?= $currentPath === '/usuarios' ? 'active' : '' ?>" href="<?= $this->Url->build('/usuarios') ?>">
-                            <span>🔐</span> Usuarios
-                        </a>
+                        <?php foreach (($dashboardModules ?? []) as $section): ?>
+                            <div class="sb-sidenav-menu-heading"><?= h($section['title']) ?></div>
+                            <?php foreach ($section['items'] as $item): ?>
+                                <?= $this->Html->link(
+                                    $item['icon'] . ' ' . $item['label'],
+                                    ['controller' => $item['controller'], 'action' => 'index'],
+                                    [
+                                        'class' => 'nav-link ' . ($currentController === strtolower($item['controller']) ? 'active' : ''),
+                                    ]
+                                ) ?>
+                            <?php endforeach; ?>
+                        <?php endforeach; ?>
                     </div>
                 </div>
                 <div class="sb-sidenav-footer">
                     <div class="small text-muted">Logueado como:</div>
-                    <div class="fw-bold text-white"><?= h($identity->get('usuario') ?? 'Admin') ?></div>
+                    <div class="fw-bold text-white"><?= h($identity?->get('usuario') ?? 'Admin') ?></div>
                 </div>
             </nav>
         </div>

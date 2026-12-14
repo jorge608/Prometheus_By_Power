@@ -2,34 +2,31 @@
 /**
  * @var \App\View\AppView $this
  * @var \App\Model\Entity\Usuario $usuario
+ * @var array<int, string> $roles
  */
 ?>
-<div class="row">
-    <aside class="column">
-        <div class="side-nav">
-            <h4 class="heading"><?= __('Actions') ?></h4>
-            <?= $this->Html->link(__('List Usuarios'), ['action' => 'index'], ['class' => 'side-nav-item']) ?>
-        </div>
-    </aside>
-    <div class="column column-80">
-        <div class="usuarios form content">
+<div class="container-fluid py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Crear usuario</h1>
+        <?= $this->Html->link('Volver a usuarios', ['action' => 'index'], ['class' => 'btn btn-outline-secondary']) ?>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
             <?= $this->Form->create($usuario) ?>
-            <fieldset>
-                <legend><?= __('Add Usuario') ?></legend>
-                <?php
-                    echo $this->Form->control('usuario');
-                    echo $this->Form->control('email');
-                    echo $this->Form->control('password');
-                    echo $this->Form->control('idrol');
-                    echo $this->Form->control('llave_unica');
-                    echo $this->Form->control('activo');
-                    echo $this->Form->control('creado_en');
-                    echo $this->Form->control('ultimo_acceso');
-                    echo $this->Form->control('intentos_fallidos');
-                    echo $this->Form->control('bloqueado_hasta');
-                ?>
-            </fieldset>
-            <?= $this->Form->button(__('Submit')) ?>
+            <?= $this->Form->control('usuario', ['label' => 'Nombre de usuario', 'required' => true]) ?>
+            <?= $this->Form->control('email', ['label' => 'Correo electrónico', 'required' => true]) ?>
+            <?= $this->Form->control('password', [
+                'label' => 'Contraseña',
+                'type' => 'password',
+                'value' => '',
+                'autocomplete' => 'new-password',
+                'required' => true,
+            ]) ?>
+            <?= $this->Form->control('idrol', ['label' => 'Rol', 'options' => $roles, 'empty' => 'Selecciona un rol']) ?>
+            <p class="form-text">Las cuentas de médico y recepcionista también requieren una llave de acceso asociada desde Seguridad y acceso.</p>
+            <?= $this->Form->control('activo', ['label' => 'Cuenta activa', 'type' => 'checkbox', 'checked' => true]) ?>
+            <?= $this->Form->button('Crear usuario', ['class' => 'btn btn-primary']) ?>
             <?= $this->Form->end() ?>
         </div>
     </div>

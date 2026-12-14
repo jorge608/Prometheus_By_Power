@@ -17,6 +17,8 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use Cake\Controller\Controller;
+use Cake\Event\EventInterface;
+use Cake\Http\Response;
 
 /**
  * Application Controller
@@ -46,11 +48,71 @@ class AppController extends Controller
 
     }
 
-    public function beforeFilter(\Cake\Event\EventInterface $event): void
+    /**
+     * Before filter hook method.
+     *
+     * @param EventInterface $event The event instance.
+     * @return void
+     */
+
+    public function beforeFilter(EventInterface $event): void
     {
         parent::beforeFilter($event);
-
-        // NO pongas aquí allowUnauthenticated(['login','register']).
-        // Cada controlador declara sus propias acciones públicas.
     }
+
+    /**
+     * Método centralizado para validar el rol del usuario.
+     * Devuelve un objeto Response si no tiene permiso (para redirigir),
+     * o null si el usuario SÍ tiene permiso para continuar.
+     * 
+     * @param array<int, string> $allowedRoles Ejemplo: ['admin', 'medico']
+     * @return Response|null
+    */
+
+    protected function checkRole(array $allowedRoles, ?array $fallbackRoute = null): ?Response
+    {
+        $identity = $this->Authentication->getIdentity();
+        
+        // Si no está logueado
+        if ($identity === null) {
+            $this->Flash->error(__('Debes iniciar sesión para acceder.'));
+            return $this->redirect(['controller' => 'Usuarios', 'action' => 'login']);
+        }
+
+        // Obtenemos el rol (asegúrate de guardar 'rol' al hacer el login)
+        $userRole = strtolower((string)$identity->get('rol'));
+        $normalizedAllowed = array_map(
+            static fn(string $role): string => strtolower(trim($role)),
+            $allowedRoles
+        );
+
+        // Si no está en la lista de permitidos
+        if (!in_array($userRole, $normalizedAllowed, true)) {
+            $this->Flash->error(__('No tienes permisos para acceder a esta sección.'));
+            $targetRoute = $fallbackRoute ?? ['controller' => 'Pages', 'action' => 'display', 0 => 'home'];
+            
+            // Lo mandamos a su propio panel (o al inicio si no tiene uno)
+            return $this->redirect($targetRoute);
+        }
+
+        return null;
+    }
+
+    /**
+     * Devuelve la ruta destino según el rol del usuario.
+     *
+     * @param string $role Nombre del rol (ej. 'admin', 'medico', 'recepcionista', 'paciente').
+     * @return array<string, mixed>
+     */
+    protected function redirectByRole(string $role): array
+    {
+        return match ($role) {
+            'admin'         => ['controller' => 'Administracion', 'action' => 'index'],
+            'medico'        => ['controller' => 'Medico', 'action' => 'index'],
+            'recepcionista' => ['controller' => 'Recepcionista', 'action' => 'index'],
+            'paciente'      => ['controller' => 'Paciente', 'action' => 'index'],
+            default         => ['controller' => 'Pages', 'action' => 'display', 'home'],
+        };
+    }
+
 }

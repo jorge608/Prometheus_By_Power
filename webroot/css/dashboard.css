@@ -110,6 +110,125 @@ body.sb-sidenav-toggled #layoutSidenav_nav {
   padding: 1rem;
 }
 
+.dashboard-heading {
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 1.25rem;
+}
+
+.dashboard-eyebrow,
+.kpi-label,
+.status-label {
+  color: #64748b;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.kpi-card {
+  border-left: 4px solid transparent;
+}
+
+.kpi-card .card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1.25rem;
+}
+
+.kpi-card .card-footer {
+  background: #fff;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  font-size: 0.85rem;
+}
+
+.kpi-value {
+  color: #172033;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.1;
+}
+
+.kpi-currency {
+  font-size: clamp(1.2rem, 2vw, 1.65rem);
+}
+
+.kpi-blue { border-left-color: #0d6efd; }
+.kpi-orange { border-left-color: #f97316; }
+.kpi-green { border-left-color: #198754; }
+.kpi-violet { border-left-color: #7657c8; }
+
+.chart-container {
+  height: 300px;
+  position: relative;
+}
+
+.status-card .card-body {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.status-card strong {
+  color: #172033;
+  font-size: 1.75rem;
+}
+
+.health-status {
+  align-items: center;
+  color: #166534;
+  display: flex;
+  font-weight: 700;
+  gap: 0.55rem;
+  margin-bottom: 0.5rem;
+}
+
+.health-dot {
+  background: #22c55e;
+  border-radius: 50%;
+  display: inline-block;
+  height: 0.6rem;
+  width: 0.6rem;
+}
+
+.health-list {
+  list-style: none;
+  padding: 0;
+}
+
+.health-list li {
+  align-items: center;
+  border-bottom: 1px solid #eef0f3;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 0;
+}
+
+.health-list li:last-child {
+  border-bottom: 0;
+}
+
+.module-card {
+  border-top: 3px solid var(--fire-orange);
+}
+
+.module-icon {
+  font-size: 1.5rem;
+}
+
+.list-group-item-action {
+  overflow-wrap: anywhere;
+}
+
+.audit-json {
+  background: #f8fafc;
+  border-radius: 0.35rem;
+  max-height: 20rem;
+  overflow: auto;
+  padding: 0.75rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 /* --- RESPONSIVE --- */
 @media (max-width: 991.98px) {
   /* En móviles, por defecto el menú está oculto */
@@ -124,5 +243,25 @@ body.sb-sidenav-toggled #layoutSidenav_nav {
   body.sb-sidenav-toggled #layoutSidenav_nav {
     transform: translateX(0);
     width: var(--sidebar-width);
+  }
+}
+
+@media print {
+  #layoutSidenav_nav,
+  header,
+  footer,
+  .dashboard-heading .btn,
+  .module-card .btn,
+  .sb-sidenav-footer {
+    display: none !important;
+  }
+
+  #layoutSidenav_content {
+    background: #fff;
+  }
+
+  .card {
+    break-inside: avoid;
+    box-shadow: none;
   }
 }

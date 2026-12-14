@@ -41,6 +41,9 @@ return function (RouteBuilder $routes): void {
         $builder->connect('/register', ['controller' => 'Usuarios', 'action' => 'register']);
         $builder->connect('/logout', ['controller' => 'Usuarios', 'action' => 'logout']);
         $builder->connect('/administracion', ['controller' => 'Administracion', 'action' => 'index']);
+        $builder->connect('/paciente', ['controller' => 'Paciente', 'action' => 'index']);
+        $builder->connect('/medico', ['controller' => 'Medico', 'action' => 'index']);
+        $builder->connect('/recepcionista', ['controller' => 'Recepcionista', 'action' => 'index']);
 
         $builder->connect('/pages/*', 'Pages::display');
 

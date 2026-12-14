@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use Cake\Event\EventInterface;
+
 /**
  * Roles Controller
  *
@@ -10,6 +12,23 @@ namespace App\Controller;
  */
 class RolesController extends AppController
 {
+    /**
+     * Restrict role management to administrators.
+     *
+     * @param EventInterface $event The dispatched event.
+     * @return void
+     */
+    public function beforeFilter(EventInterface $event): void
+    {
+        parent::beforeFilter($event);
+
+        $redirect = $this->checkRole(['admin']);
+        if ($redirect !== null) {
+            $this->response = $redirect;
+            $event->stopPropagation();
+        }
+    }
+
     /**
      * Index method
      *
@@ -30,7 +49,7 @@ class RolesController extends AppController
      * @return \Cake\Http\Response|null|void Renders view
      * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
      */
-    public function view($id = null)
+    public function view(?string $id = null)
     {
         $role = $this->Roles->get($id, contain: []);
         $this->set(compact('role'));
@@ -63,7 +82,7 @@ class RolesController extends AppController
      * @return \Cake\Http\Response|null|void Redirects on successful edit, renders view otherwise.
      * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
      */
-    public function edit($id = null)
+    public function edit(?string $id = null)
     {
         $role = $this->Roles->get($id, contain: []);
         if ($this->request->is(['patch', 'post', 'put'])) {
@@ -85,7 +104,7 @@ class RolesController extends AppController
      * @return \Cake\Http\Response|null Redirects to index.
      * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
      */
-    public function delete($id = null)
+    public function delete(?string $id = null)
     {
         $this->request->allowMethod(['post', 'delete']);
         $role = $this->Roles->get($id);

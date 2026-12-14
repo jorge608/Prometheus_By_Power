@@ -2,39 +2,29 @@
 /**
  * @var \App\View\AppView $this
  * @var \App\Model\Entity\Usuario $usuario
+ * @var array<int, string> $roles
  */
 ?>
-<div class="row">
-    <aside class="column">
-        <div class="side-nav">
-            <h4 class="heading"><?= __('Actions') ?></h4>
-            <?= $this->Form->postLink(
-                __('Delete'),
-                ['action' => 'delete', $usuario->id_usuario],
-                ['confirm' => __('Are you sure you want to delete # {0}?', $usuario->id_usuario), 'class' => 'side-nav-item']
-            ) ?>
-            <?= $this->Html->link(__('List Usuarios'), ['action' => 'index'], ['class' => 'side-nav-item']) ?>
-        </div>
-    </aside>
-    <div class="column column-80">
-        <div class="usuarios form content">
+<div class="container-fluid py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Editar usuario</h1>
+        <?= $this->Html->link('Volver a usuarios', ['action' => 'index'], ['class' => 'btn btn-outline-secondary']) ?>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
             <?= $this->Form->create($usuario) ?>
-            <fieldset>
-                <legend><?= __('Edit Usuario') ?></legend>
-                <?php
-                    echo $this->Form->control('usuario');
-                    echo $this->Form->control('email');
-                    echo $this->Form->control('password');
-                    echo $this->Form->control('idrol');
-                    echo $this->Form->control('llave_unica');
-                    echo $this->Form->control('activo');
-                    echo $this->Form->control('creado_en');
-                    echo $this->Form->control('ultimo_acceso');
-                    echo $this->Form->control('intentos_fallidos');
-                    echo $this->Form->control('bloqueado_hasta');
-                ?>
-            </fieldset>
-            <?= $this->Form->button(__('Submit')) ?>
+            <?= $this->Form->control('usuario', ['label' => 'Nombre de usuario', 'required' => true]) ?>
+            <?= $this->Form->control('email', ['label' => 'Correo electrónico', 'required' => true]) ?>
+            <?= $this->Form->control('password', [
+                'label' => 'Nueva contraseña (déjala vacía para conservar la actual)',
+                'type' => 'password',
+                'value' => '',
+                'autocomplete' => 'new-password',
+            ]) ?>
+            <?= $this->Form->control('idrol', ['label' => 'Rol', 'options' => $roles]) ?>
+            <?= $this->Form->control('activo', ['label' => 'Cuenta activa', 'type' => 'checkbox']) ?>
+            <?= $this->Form->button('Guardar cambios', ['class' => 'btn btn-primary']) ?>
             <?= $this->Form->end() ?>
         </div>
     </div>

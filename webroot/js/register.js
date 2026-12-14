@@ -1,14 +1,20 @@
 "use strict";
+/**
+ * Register — Prometheus by Power
+ * Lógica para mostrar aviso de llave según el rol seleccionado.
+ */
 (() => {
     'use strict';
     const selectRol = document.getElementById('select-rol-register');
     const avisoLlave = document.getElementById('aviso-llave');
     if (!selectRol || !avisoLlave)
         return;
+    // Roles que requieren llave
     const rolesConLlave = ['medico', 'recepcionista'];
     const toggleAviso = () => {
         const selectedOption = selectRol.options[selectRol.selectedIndex];
         const texto = (selectedOption?.text || '').trim().toLowerCase();
+        // Verificamos si el texto del rol seleccionado está en la lista
         const requiere = rolesConLlave.some(rol => texto.includes(rol));
         if (requiere) {
             avisoLlave.style.display = 'block';
@@ -18,5 +24,6 @@
         }
     };
     selectRol.addEventListener('change', toggleAviso);
-    toggleAviso(); // Ejecutar al cargar
+    // Ejecutar al cargar la página por si hay un rol preseleccionado
+    toggleAviso();
 })();

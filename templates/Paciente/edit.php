@@ -1,47 +1,74 @@
 <?php
 /**
  * @var \App\View\AppView $this
- * @var \App\Model\Entity\Paciente $pacienteEntity
+ * @var \App\Model\Entity\Paciente $paciente
  */
+$isEdit = !$paciente->isNew();
+$this->assign('title', $isEdit ? 'Editar Paciente' : 'Registrar Paciente');
 ?>
-<div class="row">
-    <aside class="column">
-        <div class="side-nav">
-            <h4 class="heading"><?= __('Actions') ?></h4>
-            <?= $this->Form->postLink(
-                __('Delete'),
-                ['action' => 'delete', $pacienteEntity->dni],
-                ['confirm' => __('Are you sure you want to delete # {0}?', $pacienteEntity->dni), 'class' => 'side-nav-item']
-            ) ?>
-            <?= $this->Html->link(__('List Paciente'), ['action' => 'index'], ['class' => 'side-nav-item']) ?>
-        </div>
-    </aside>
-    <div class="column column-80">
-        <div class="paciente form content">
-            <?= $this->Form->create($pacienteEntity) ?>
-            <fieldset>
-                <legend><?= __('Edit Paciente') ?></legend>
-                <?php
-                    echo $this->Form->control('idusuario');
-                    echo $this->Form->control('nombre');
-                    echo $this->Form->control('a_paterno');
-                    echo $this->Form->control('a_materno');
-                    echo $this->Form->control('fecha_nacimiento');
-                    echo $this->Form->control('genero');
-                    echo $this->Form->control('telefono');
-                    echo $this->Form->control('direccion');
-                    echo $this->Form->control('grupo_sanguineo');
-                    echo $this->Form->control('email');
-                    echo $this->Form->control('contacto_emergencia');
-                    echo $this->Form->control('telefono_emergencia');
-                    echo $this->Form->control('observaciones_generales');
-                    echo $this->Form->control('fecha_registro');
-                    echo $this->Form->control('actualizado_en');
-                    echo $this->Form->control('activo');
-                ?>
-            </fieldset>
-            <?= $this->Form->button(__('Submit')) ?>
-            <?= $this->Form->end() ?>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-9">
+            <div class="auth-card p-4">
+                <h3 class="mb-4"><?= $isEdit ? 'Editar Datos del Paciente' : 'Completar Registro de Paciente' ?></h3>
+                
+                <?= $this->Form->create($paciente) ?>
+                
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <?= $this->Form->control('dni', ['label' => 'DNI', 'class' => 'form-control', 'required' => true, 'disabled' => $isEdit]) ?>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <?= $this->Form->control('nombre', ['label' => 'Nombres', 'class' => 'form-control', 'required' => true]) ?>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <?= $this->Form->control('a_paterno', ['label' => 'Apellido Paterno', 'class' => 'form-control', 'required' => true]) ?>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <?= $this->Form->control('a_materno', ['label' => 'Apellido Materno', 'class' => 'form-control', 'required' => true]) ?>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <?= $this->Form->control('fecha_nacimiento', ['label' => 'Fecha de Nacimiento', 'type' => 'date', 'class' => 'form-control', 'required' => true]) ?>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <?= $this->Form->control('genero', [
+                            'label' => 'Género',
+                            'options' => ['Masculino' => 'Masculino', 'Femenino' => 'Femenino', 'Otro' => 'Otro'],
+                            'class' => 'form-select',
+                            'required' => true
+                        ]) ?>
+                    </div>
+                    
+                    <div class="col-md-4 mb-3">
+                        <?= $this->Form->control('telefono', ['label' => 'Teléfono', 'class' => 'form-control']) ?>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <?= $this->Form->control('email', ['label' => 'Correo', 'type' => 'email', 'class' => 'form-control']) ?>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <?= $this->Form->control('grupo_sanguineo', ['label' => 'Grupo Sanguíneo', 'class' => 'form-control']) ?>
+                    </div>
+                    
+                    <div class="col-12 mb-3">
+                        <?= $this->Form->control('direccion', ['label' => 'Dirección', 'class' => 'form-control']) ?>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <?= $this->Form->control('contacto_emergencia', ['label' => 'Contacto de Emergencia', 'class' => 'form-control']) ?>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <?= $this->Form->control('telefono_emergencia', ['label' => 'Teléfono de Emergencia', 'class' => 'form-control']) ?>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <?= $this->Html->link('Cancelar', ['action' => 'index'], ['class' => 'btn btn-outline-secondary']) ?>
+                    <?= $this->Form->button($isEdit ? 'Guardar Cambios' : 'Registrar Paciente', ['class' => 'btn btn-fire']) ?>
+                </div>
+                
+                <?= $this->Form->end() ?>
+            </div>
         </div>
     </div>
 </div>

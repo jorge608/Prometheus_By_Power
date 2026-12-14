@@ -2,71 +2,74 @@
 /**
  * @var \App\View\AppView $this
  * @var \App\Model\Entity\Medico $medicoEntity
+ * @var \Cake\Datasource\ResultSetInterface $citas
  */
+$this->assign('title', 'Detalle del Médico');
 ?>
-<div class="row">
-    <aside class="column">
-        <div class="side-nav">
-            <h4 class="heading"><?= __('Actions') ?></h4>
-            <?= $this->Html->link(__('Edit Medico'), ['action' => 'edit', $medicoEntity->id_medico], ['class' => 'side-nav-item']) ?>
-            <?= $this->Form->postLink(__('Delete Medico'), ['action' => 'delete', $medicoEntity->id_medico], ['confirm' => __('Are you sure you want to delete # {0}?', $medicoEntity->id_medico), 'class' => 'side-nav-item']) ?>
-            <?= $this->Html->link(__('List Medico'), ['action' => 'index'], ['class' => 'side-nav-item']) ?>
-            <?= $this->Html->link(__('New Medico'), ['action' => 'add'], ['class' => 'side-nav-item']) ?>
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">Perfil del Médico</h2>
+        <?= $this->Html->link('Volver al listado', ['action' => 'index'], ['class' => 'btn btn-outline-secondary btn-sm']) ?>
+    </div>
+
+    <div class="row">
+        <!-- Tarjeta de Datos -->
+        <div class="col-md-5 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header fw-semibold">Datos Personales y Profesionales</div>
+                <div class="card-body">
+                    <h4 class="mb-3">Dr(a). <?= h($medicoEntity->nombre . ' ' . $medicoEntity->a_paterno . ' ' . $medicoEntity->a_materno) ?></h4>
+                    
+                    <p><strong>CMP:</strong> <?= h($medicoEntity->cmp) ?></p>
+                    <p><strong>Especialidad:</strong> <?= h($medicoEntity->especialidade->nombre_especialidad ?? 'No asignada') ?></p>
+                    <p><strong>Teléfono:</strong> <?= h($medicoEntity->telefono ?: '—') ?></p>
+                    <p><strong>Correo:</strong> <?= h($medicoEntity->email ?: '—') ?></p>
+                    <p><strong>Fecha de Contratación:</strong> <?= h($medicoEntity->fecha_contratacion ? $medicoEntity->fecha_contratacion->format('d/m/Y') : '—') ?></p>
+                    <p><strong>Estado:</strong> 
+                        <span class="badge <?= $medicoEntity->estado === 'Activo' ? 'bg-success' : 'bg-secondary' ?>">
+                            <?= h($medicoEntity->estado) ?>
+                        </span>
+                    </p>
+                </div>
+            </div>
         </div>
-    </aside>
-    <div class="column column-80">
-        <div class="medico view content">
-            <h3><?= h($medicoEntity->nombre) ?></h3>
-            <table>
-                <tr>
-                    <th><?= __('Nombre') ?></th>
-                    <td><?= h($medicoEntity->nombre) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('A Paterno') ?></th>
-                    <td><?= h($medicoEntity->a_paterno) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('A Materno') ?></th>
-                    <td><?= h($medicoEntity->a_materno) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Cmp') ?></th>
-                    <td><?= h($medicoEntity->cmp) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Telefono') ?></th>
-                    <td><?= h($medicoEntity->telefono) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Email') ?></th>
-                    <td><?= h($medicoEntity->email) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Estado') ?></th>
-                    <td><?= h($medicoEntity->estado) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Id Medico') ?></th>
-                    <td><?= $this->Number->format($medicoEntity->id_medico) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Idusuario') ?></th>
-                    <td><?= $medicoEntity->idusuario === null ? '' : $this->Number->format($medicoEntity->idusuario) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Idespecialidad') ?></th>
-                    <td><?= $this->Number->format($medicoEntity->idespecialidad) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Fecha Contratacion') ?></th>
-                    <td><?= h($medicoEntity->fecha_contratacion) ?></td>
-                </tr>
-                <tr>
-                    <th><?= __('Creado En') ?></th>
-                    <td><?= h($medicoEntity->creado_en) ?></td>
-                </tr>
-            </table>
+
+        <!-- Tarjeta de Citas -->
+        <div class="col-md-7 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header fw-semibold">Historial de Citas</div>
+                <div class="card-body">
+                    <?php if (!empty($citas) && count($citas) > 0): ?>
+                        <div class="table-responsive">
+                            <table class="table table-striped align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Hora</th>
+                                        <th>Paciente</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($citas as $cita): ?>
+                                        <tr>
+                                            <td><?= h($cita->fecha_cita) ?></td>
+                                            <td><?= h($cita->hora_cita) ?></td>
+                                            <td><?= h($cita->paciente->nombre ?? $cita->dni) ?></td>
+                                            <td>
+                                                <span class="badge bg-info text-dark"><?= h($cita->estado) ?></span>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    <?php else: ?>
+                        <p class="text-muted mb-0">Este médico aún no tiene citas registradas en el sistema.</p>
+                    <?php endif; ?>
+                </div>
+            </div>
         </div>
     </div>
 </div>

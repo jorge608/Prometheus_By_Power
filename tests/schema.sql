@@ -66,6 +66,10 @@ CREATE TABLE IF NOT EXISTS public.usuarios (
     CONSTRAINT fk_usuarios_roles   FOREIGN KEY (idrol) REFERENCES public.roles(id_rol)
 );
 
+ALTER TABLE public.llaves_acceso
+    ADD COLUMN IF NOT EXISTS id_usuario integer
+    REFERENCES public.usuarios(id_usuario) ON DELETE SET NULL;
+
 -- Pacientes
 CREATE TABLE IF NOT EXISTS public.paciente (
     dni                     varchar(8) PRIMARY KEY,
@@ -368,3 +372,38 @@ VALUES (
 )
 ON CONFLICT (email) DO NOTHING;
 SELECT * FROM public.usuarios;
+
+-- Insertar los 5 usuarios recepcionistas
+-- Nota: La contraseña aquí es "123456" encriptada con bcrypt.
+INSERT INTO usuarios (usuario, email, password, idrol, activo)
+VALUES 
+    ('recepcion01', 'recepcion01@clinica.local', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', (SELECT id_rol FROM roles WHERE nombre_rol = 'recepcionista' LIMIT 1), true),
+    ('recepcion02', 'recepcion02@clinica.local', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', (SELECT id_rol FROM roles WHERE nombre_rol = 'recepcionista' LIMIT 1), true),
+    ('recepcion03', 'recepcion03@clinica.local', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', (SELECT id_rol FROM roles WHERE nombre_rol = 'recepcionista' LIMIT 1), true),
+    ('recepcion04', 'recepcion04@clinica.local', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', (SELECT id_rol FROM roles WHERE nombre_rol = 'recepcionista' LIMIT 1), true),
+    ('recepcion05', 'recepcion05@clinica.local', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', (SELECT id_rol FROM roles WHERE nombre_rol = 'recepcionista' LIMIT 1), true)
+ON CONFLICT (email) DO NOTHING;
+
+
+-- Crear llaves para los recepcionistas
+INSERT INTO llaves_acceso (llave, idrol, usada, id_usuario)
+VALUES 
+    ('REC-001', (SELECT id_rol FROM roles WHERE nombre_rol = 'recepcionista'), true, (SELECT id_usuario FROM usuarios WHERE usuario = 'recepcion01')),
+    ('REC-002', (SELECT id_rol FROM roles WHERE nombre_rol = 'recepcionista'), true, (SELECT id_usuario FROM usuarios WHERE usuario = 'recepcion02')),
+    ('REC-003', (SELECT id_rol FROM roles WHERE nombre_rol = 'recepcionista'), true, (SELECT id_usuario FROM usuarios WHERE usuario = 'recepcion03')),
+    ('REC-004', (SELECT id_rol FROM roles WHERE nombre_rol = 'recepcionista'), true, (SELECT id_usuario FROM usuarios WHERE usuario = 'recepcion04')),
+    ('REC-005', (SELECT id_rol FROM roles WHERE nombre_rol = 'recepcionista'), true, (SELECT id_usuario FROM usuarios WHERE usuario = 'recepcion05'));
+
+UPDATE usuarios 
+SET password = crypt('123456', gen_salt('bf', 10)),
+    intentos_fallidos = 0
+WHERE usuario IN ('recepcion01', 'recepcion02', 'recepcion03', 'recepcion04', 'recepcion05');
+
+UPDATE llaves_acceso l
+SET id_usuario = u.id_usuario
+FROM usuarios u
+WHERE l.llave = 'REC-001' AND u.usuario = 'recepcion01'
+   OR l.llave = 'REC-002' AND u.usuario = 'recepcion02'
+   OR l.llave = 'REC-003' AND u.usuario = 'recepcion03'
+   OR l.llave = 'REC-004' AND u.usuario = 'recepcion04'
+   OR l.llave = 'REC-005' AND u.usuario = 'recepcion05';
