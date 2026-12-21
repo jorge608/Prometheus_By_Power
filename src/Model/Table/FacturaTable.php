@@ -40,6 +40,25 @@ class FacturaTable extends Table
         $this->setTable('factura');
         $this->setDisplayField('dni');
         $this->setPrimaryKey('id_factura');
+
+        $this->belongsTo('Paciente', [
+            'foreignKey' => 'dni',
+            'targetForeignKey' => 'dni',
+            'joinType' => 'INNER',
+        ]);
+        $this->belongsTo('Cita', [
+            'foreignKey' => 'idcita',
+            'targetForeignKey' => 'id_cita',
+            'joinType' => 'LEFT',
+        ]);
+        $this->hasMany('DetalleFactura', [
+            'foreignKey' => 'idfactura',
+            'dependent' => true,
+        ]);
+        $this->hasMany('Pagos', [
+            'foreignKey' => 'idfactura',
+            'dependent' => false,
+        ]);
     }
 
     /**

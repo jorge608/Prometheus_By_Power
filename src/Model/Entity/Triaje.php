@@ -10,6 +10,8 @@ use Cake\ORM\Entity;
  *
  * @property int $id_triaje
  * @property string $dni
+ * @property int|null $idcita
+ * @property int|null $idusuario_enfermera
  * @property \Cake\I18n\DateTime $fecha_llegada
  * @property string $peso
  * @property string $altura
@@ -17,6 +19,8 @@ use Cake\ORM\Entity;
  * @property int $frecuencia_respiratoria
  * @property string $temperatura
  * @property string|null $observaciones
+ * @property string $estado
+ * @property \Cake\I18n\DateTime|null $completado_en
  */
 class Triaje extends Entity
 {
@@ -31,6 +35,8 @@ class Triaje extends Entity
      */
     protected array $_accessible = [
         'dni' => true,
+        'idcita' => true,
+        'idusuario_enfermera' => true,
         'fecha_llegada' => true,
         'peso' => true,
         'altura' => true,
@@ -38,5 +44,7 @@ class Triaje extends Entity
         'frecuencia_respiratoria' => true,
         'temperatura' => true,
         'observaciones' => true,
+        'estado' => true,
+        'completado_en' => true,
     ];
 }

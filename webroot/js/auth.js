@@ -11,16 +11,16 @@
     const parseRolesConLlave = (form) => {
         const raw = form.dataset.conLlave;
         if (!raw)
-            return ['medico', 'recepcionista'];
+            return ['medico', 'recepcionista', 'enfermeria'];
         try {
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed) && parsed.every((v) => typeof v === 'string')) {
                 return parsed.map((r) => r.toLowerCase().trim());
             }
-            return ['medico', 'recepcionista'];
+            return ['medico', 'recepcionista', 'enfermeria'];
         }
         catch {
-            return ['medico', 'recepcionista'];
+            return ['medico', 'recepcionista', 'enfermeria'];
         }
     };
     const animarCampos = (el) => {

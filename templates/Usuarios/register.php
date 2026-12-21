@@ -36,7 +36,8 @@ $this->assign('title', 'Registro — Prometheus by Power');
                     'class' => 'form-select',
                 ]) ?>
                 <div class="form-text mt-2 text-primary" id="aviso-llave" style="display: none;">
-                    <strong>Nota:</strong> Al registrarte en este perfil se generará automáticamente una llave de acceso en el sistema.
+                    <strong>Nota:</strong> Al registrarte como médico, recepcionista o enfermería
+                    se generará automáticamente una llave de acceso única.
                 </div>
             </div>
 
@@ -64,6 +65,16 @@ $this->assign('title', 'Registro — Prometheus by Power');
             <div class="mb-3">
                 <?= $this->Form->control('password', [
                     'label' => ['text' => 'Contraseña', 'class' => 'form-label small fw-semibold'],
+                    'type' => 'password',
+                    'class' => 'form-control',
+                    'required' => true,
+                    'minlength' => 6,
+                ]) ?>
+            </div>
+
+            <div class="mb-3">
+                <?= $this->Form->control('confirm_password', [
+                    'label' => ['text' => 'Repetir contraseña', 'class' => 'form-label small fw-semibold'],
                     'type' => 'password',
                     'class' => 'form-control',
                     'required' => true,

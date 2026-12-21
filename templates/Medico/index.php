@@ -2,6 +2,8 @@
 /**
  * @var \App\View\AppView $this
  * @var bool $esMedicoPropioPerfil
+ * @var array $citasChat
+ * @var array $triajesPorCita
  */
 $identity = $this->request->getAttribute('identity');
 $rol = strtolower(trim((string)($identity?->get('rol') ?? '')));
@@ -27,6 +29,97 @@ $esMedico = $rol === 'medico';
                     ['action' => 'edit', $medicoActual->id_medico],
                     ['class' => 'btn btn-outline-primary btn-sm']
                 ) ?>
+            </div>
+        </div>
+
+        <?php if (!empty($citasConResultados)): ?>
+            <div class="card shadow-sm mb-4">
+                <div class="card-header fw-semibold">Resultados pendientes de revisión</div>
+                <div class="card-body d-flex flex-wrap gap-2">
+                    <?php foreach ($citas as $cita): ?>
+                        <?php if (!empty($citasConResultados[(int)$cita->id_cita])): ?>
+                            <?= $this->Html->link(
+                                'Revisar resultados · ' . h($cita->fecha_cita) . ' ' . h($cita->hora_cita),
+                                ['action' => 'revisarResultados', $cita->id_cita],
+                                ['class' => 'btn btn-outline-primary']
+                            ) ?>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        <?php endif; ?>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header fw-semibold">Triaje — Chat con el paciente</div>
+            <div class="card-body">
+                <?php if (!empty($citasChat)): ?>
+                    <p class="text-muted">El acceso aparece cuando llega la hora de la cita y el triaje está listo.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <?php foreach ($citasChat as $citaChat): ?>
+                            <?= $this->Html->link(
+                                'Abrir chat · ' . h($citaChat->fecha_cita) . ' ' . h($citaChat->hora_cita),
+                                ['action' => 'triajeChat', $citaChat->id_cita],
+                                ['class' => 'btn btn-outline-success']
+                            ) ?>
+                        <?php endforeach; ?>
+                    </div>
+                <?php else: ?>
+                    <p class="text-muted mb-0">
+                        El acceso aparecerá cuando llegue la hora y enfermería complete el triaje.
+                    </p>
+                <?php endif; ?>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header fw-semibold">Triajes asignados para atención</div>
+            <div class="card-body">
+                <?php if (!empty($triajesPorCita)): ?>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Paciente</th>
+                                    <th>Cita</th>
+                                    <th>Peso</th>
+                                    <th>Altura</th>
+                                    <th>Frec. cardiaca</th>
+                                    <th>Frec. respiratoria</th>
+                                    <th>Temperatura</th>
+                                    <th>Observaciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($citas as $cita): ?>
+                                    <?php
+                                    $idCita = (int)($cita->id_cita ?? 0);
+                                    $triaje = $triajesPorCita[$idCita] ?? null;
+                                    ?>
+                                    <?php if ($triaje !== null): ?>
+                                        <tr>
+                                            <td>
+                                                <?= h(trim(
+                                                    ($cita->paciente->nombre ?? '') . ' ' .
+                                                    ($cita->paciente->a_paterno ?? '') . ' ' .
+                                                    ($cita->paciente->a_materno ?? '')
+                                                )) ?>
+                                            </td>
+                                            <td><?= h($cita->fecha_cita) ?> <?= h($cita->hora_cita) ?></td>
+                                            <td><?= h($triaje->peso) ?> kg</td>
+                                            <td><?= h($triaje->altura) ?> m</td>
+                                            <td><?= h($triaje->frecuencia_cardiaca) ?></td>
+                                            <td><?= h($triaje->frecuencia_respiratoria) ?></td>
+                                            <td><?= h($triaje->temperatura) ?> °C</td>
+                                            <td><?= h($triaje->observaciones ?: 'Sin observaciones') ?></td>
+                                        </tr>
+                                    <?php endif; ?>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                <?php else: ?>
+                    <p class="text-muted mb-0">No tienes triajes completados asignados.</p>
+                <?php endif; ?>
             </div>
         </div>
 

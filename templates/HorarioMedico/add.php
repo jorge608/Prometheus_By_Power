@@ -1,7 +1,8 @@
 <?php
 /**
  * @var \App\View\AppView $this
- * @var \App\Model\Entity\HorarioMedico $horarioMedicoEntity
+ * @var \App\Model\Entity\HorarioMedico $horarioMedico
+ * @var array<int, string> $medicos
  */
 ?>
 <div class="row">
@@ -13,11 +14,11 @@
     </aside>
     <div class="column column-80">
         <div class="horarioMedico form content">
-            <?= $this->Form->create($horarioMedicoEntity) ?>
+            <?= $this->Form->create($horarioMedico) ?>
             <fieldset>
                 <legend><?= __('Add Horario Medico') ?></legend>
                 <?php
-                    echo $this->Form->control('idmedico');
+                    echo $this->Form->control('idmedico', ['options' => $medicos]);
                     echo $this->Form->control('dia_semana');
                     echo $this->Form->control('hora_inicio');
                     echo $this->Form->control('hora_fin');

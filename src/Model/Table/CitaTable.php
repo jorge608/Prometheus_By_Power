@@ -40,13 +40,49 @@ class CitaTable extends Table
         $this->setTable('cita');
         $this->setDisplayField('dni');
         $this->setPrimaryKey('id_cita');
+
+        $this->belongsTo('Paciente', [
+            'foreignKey' => 'dni',
+            'bindingKey' => 'dni',
+            'joinType' => 'LEFT',
+        ]);
+ 
+        $this->belongsTo('Medico', [
+            'className' => 'Medico',
+            'foreignKey' => 'idmedico',
+            'bindingKey' => 'id_medico',
+            'joinType' => 'INNER',
+        ]);
+
+        $this->hasMany('Pagos', [
+            'foreignKey' => 'idcita',
+            'dependent' => false,
+        ]);
+
+        $this->hasMany('FichasAtencion', [
+            'foreignKey' => 'idcita',
+            'dependent' => false,
+        ]);
+
+        $this->hasMany('TriajeMensajes', [
+            'className' => 'TriajeMensaje',
+            'foreignKey' => 'idcita',
+            'dependent' => true,
+        ]);
+
+        $this->belongsTo('Recepcionista', [
+            'className'  => 'Usuarios',
+            'foreignKey' => 'idrecepcionista',
+            'bindingKey' => 'id_usuario',
+            'joinType'   => 'LEFT',
+        ]);
     }
 
     /**
      * Default validation rules.
      *
-     * @param \Cake\Validation\Validator $validator Validator instance.
-     * @return \Cake\Validation\Validator
+     * @param Validator $validator Validator instance.
+     * @return Validator
      */
     public function validationDefault(Validator $validator): Validator
     {

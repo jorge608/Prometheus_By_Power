@@ -14,6 +14,9 @@ use Cake\ORM\Entity;
  * @property string $mensaje
  * @property bool $leida
  * @property string|null $url_destino
+ * @property int|null $idcita
+ * @property string|null $tipo_notificacion
+ * @property string|null $clave_evento
  * @property \Cake\I18n\DateTime $creada_en
  */
 class Notificacion extends Entity
@@ -33,6 +36,9 @@ class Notificacion extends Entity
         'mensaje' => true,
         'leida' => true,
         'url_destino' => true,
+        'idcita' => true,
+        'tipo_notificacion' => true,
+        'clave_evento' => true,
         'creada_en' => true,
     ];
 }

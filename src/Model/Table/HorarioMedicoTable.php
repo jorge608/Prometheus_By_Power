@@ -38,15 +38,22 @@ class HorarioMedicoTable extends Table
         parent::initialize($config);
 
         $this->setTable('horario_medico');
-        $this->setDisplayField('dia_semana');
+        $this->setDisplayField('id_horario');
         $this->setPrimaryKey('id_horario');
+
+        $this->belongsTo('Medico', [
+            'className' => 'Medico',
+            'foreignKey' => 'idmedico',
+            'targetForeignKey' => 'id_medico',
+            'joinType' => 'INNER',
+        ]);
     }
 
     /**
      * Default validation rules.
      *
-     * @param \Cake\Validation\Validator $validator Validator instance.
-     * @return \Cake\Validation\Validator
+     * @param Validator $validator Validator instance.
+     * @return Validator
      */
     public function validationDefault(Validator $validator): Validator
     {

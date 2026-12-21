@@ -18,17 +18,15 @@ use LogicException;
 class UsuariosController extends AppController
 {
     private const MAX_INTENTOS = 5;
-    private const ROLES_CON_LLAVE = ['medico', 'recepcionista'];
-    private const ROLES_REGISTRABLES = ['medico', 'recepcionista', 'paciente'];
+    private const ROLES_CON_LLAVE = ['medico', 'recepcionista', 'enfermeria'];
+    private const ROLES_REGISTRABLES = ['medico', 'recepcionista', 'enfermeria', 'paciente'];
 
     public function beforeFilter(EventInterface $event): void
     {
         parent::beforeFilter($event);
 
-        // Acciones públicas (no requieren estar logueado)
         $this->Authentication->addUnauthenticatedActions(['login', 'register']);
 
-        // Proteger acciones administrativas
         $action = $this->request->getParam('action');
         if (in_array($action, ['index', 'view', 'add', 'edit', 'delete'], true)) {
             $redirect = $this->checkRole(['admin']);
@@ -53,11 +51,6 @@ class UsuariosController extends AppController
         $this->set(compact('usuarios'));
     }
 
-    /**
-     * Create an account with a securely hashed password.
-     *
-     * @return Response|null
-     */
     public function add(): ?Response
     {
         $usuario = $this->Usuarios->newEmptyEntity();
@@ -69,7 +62,6 @@ class UsuariosController extends AppController
             if ($password === '') {
                 $this->Flash->error(__('La contraseña es obligatoria.'));
                 $this->set(compact('usuario', 'roles'));
-
                 return null;
             }
 
@@ -77,7 +69,6 @@ class UsuariosController extends AppController
             if ($roleId === false || !isset($roles[$roleId])) {
                 $this->Flash->error(__('Selecciona un rol válido.'));
                 $this->set(compact('usuario', 'roles'));
-
                 return null;
             }
 
@@ -87,8 +78,7 @@ class UsuariosController extends AppController
             $llaveRegistro = null;
             $llaveGenerada = null;
 
-            //Generacion automática de la llave si el rol requiere una
-            if($requiereLlave) {
+            if ($requiereLlave) {
                 $prefijo = strtoupper(substr($nombreRol, 0, 3));
                 $llaveGenerada = $prefijo . '-' . strtoupper(bin2hex(random_bytes(4)));
 
@@ -104,7 +94,7 @@ class UsuariosController extends AppController
                     $this->set(compact('usuario', 'roles'));
                     return null;
                 }
-            }   
+            }
 
             $data['password'] = password_hash($password, PASSWORD_DEFAULT);
             $data['idrol'] = $roleId;
@@ -115,14 +105,13 @@ class UsuariosController extends AppController
             $usuario->creado_en = new DateTime();
             $usuario->intentos_fallidos = 0;
 
-           //Se guarda el usuario y se vincula la llave
-           $guardado = $this->Usuarios->getConnection()->transactional(
+            $guardado = $this->Usuarios->getConnection()->transactional(
                 function () use ($usuario, $llaveRegistro, $llavesTable) {
                     if (!$this->Usuarios->save($usuario)) {
                         return false;
                     }
 
-                    if ($llaveRegistro !== null ) {
+                    if ($llaveRegistro !== null) {
                         $llaveRegistro->id_usuario = $usuario->id_usuario;
                         if (!$llavesTable->save($llaveRegistro)) {
                             return false;
@@ -133,7 +122,7 @@ class UsuariosController extends AppController
             );
 
             if ($guardado) {
-                if($llaveGenerada !== null) {
+                if ($llaveGenerada !== null) {
                     $this->request->getSession()->write('llaveGenerada', $llaveGenerada);
                     $this->Flash->success(
                         __('Cuenta creada. Tu llave de acceso generada automáticamente es: <strong>{0}</strong>', $llaveGenerada),
@@ -145,46 +134,29 @@ class UsuariosController extends AppController
                 return $this->redirect(['action' => 'index']);
             }
 
-            // Si falla la transacción, borramos la llave
             if ($llaveRegistro !== null && $llaveRegistro->id_llave) {
                 $llavesTable->delete($llaveRegistro);
             }
 
             $this->Flash->error(__('No se pudo crear la cuenta. Revisa los datos ingresados.'));
-
         }
 
         $this->set(compact('usuario', 'roles'));
-
         return null;
     }
 
-    /**
-     * Show an account and its role.
-     *
-     * @param string|null $id Usuario id.
-     * @return Response|null
-     */
     public function view(?string $id = null): ?Response
     {
         try {
             $usuario = $this->Usuarios->get($id, contain: ['Roles']);
         } catch (RecordNotFoundException) {
             $this->Flash->error(__('El usuario no existe.'));
-
             return $this->redirect(['action' => 'index']);
         }
         $this->set(compact('usuario'));
-
         return null;
     }
 
-    /**
-     * Update an account without exposing or replacing its password implicitly.
-     *
-     * @param string|null $id Usuario id.
-     * @return Response|null
-     */
     public function edit(?string $id = null): ?Response
     {
         $usuario = $this->Usuarios->get($id);
@@ -201,7 +173,6 @@ class UsuariosController extends AppController
             if ($roleId === false || !isset($roles[$roleId])) {
                 $this->Flash->error(__('Selecciona un rol válido.'));
                 $this->set(compact('usuario', 'roles'));
-
                 return null;
             }
 
@@ -220,7 +191,6 @@ class UsuariosController extends AppController
             ) {
                 $this->Flash->error(__('No puedes cambiar tu propio rol ni desactivar tu cuenta.'));
                 $this->set(compact('usuario', 'roles'));
-
                 return null;
             }
 
@@ -237,23 +207,15 @@ class UsuariosController extends AppController
             $usuario = $this->Usuarios->patchEntity($usuario, $data, ['fields' => $fields]);
             if ($this->Usuarios->save($usuario)) {
                 $this->Flash->success(__('La cuenta se actualizó correctamente.'));
-
                 return $this->redirect(['action' => 'index']);
             }
             $this->Flash->error(__('No se pudo actualizar la cuenta. Revisa los datos ingresados.'));
         }
 
         $this->set(compact('usuario', 'roles'));
-
         return null;
     }
 
-    /**
-     * Delete an account while preserving the last active administrator.
-     *
-     * @param string|null $id Usuario id.
-     * @return Response
-     */
     public function delete(?string $id = null): Response
     {
         $this->request->allowMethod(['post', 'delete']);
@@ -265,7 +227,6 @@ class UsuariosController extends AppController
 
         if ((int)$usuario->id_usuario === (int)$identity['id_usuario']) {
             $this->Flash->error(__('No puedes eliminar tu propia cuenta.'));
-
             return $this->redirect(['action' => 'index']);
         }
 
@@ -287,7 +248,6 @@ class UsuariosController extends AppController
                 ->count();
             if ($otherActiveAdmins === 0) {
                 $this->Flash->error(__('No se puede eliminar la última cuenta administradora activa.'));
-
                 return $this->redirect(['action' => 'index']);
             }
         }
@@ -301,9 +261,6 @@ class UsuariosController extends AppController
         return $this->redirect(['action' => 'index']);
     }
 
-    /**
-     * Lógica de Login
-     */
     public function login()
     {
         $this->request->allowMethod(['get', 'post']);
@@ -318,7 +275,6 @@ class UsuariosController extends AppController
             $nombreRol     = strtolower(trim((string)($roles[$idrol] ?? '')));
             $requiereLlave = in_array($nombreRol, self::ROLES_CON_LLAVE, true);
 
-            // Validaciones básicas
             if ($identificador === '' || $password === '' || $idrol <= 0) {
                 $this->Flash->error(__('Completa el rol, usuario/correo y contraseña.'));
                 $this->set(compact('roles'));
@@ -331,7 +287,6 @@ class UsuariosController extends AppController
                 return null;
             }
 
-            // Buscar usuario (traemos la relación Roles para saber su rol real)
             $usuario = $this->Usuarios->find()
                 ->contain(['Roles'])
                 ->where([
@@ -343,17 +298,14 @@ class UsuariosController extends AppController
                 ])
                 ->first();
 
-            // Si la cuenta está inactiva o bloqueada
             if ($usuario !== null && !$usuario->activo) {
                 $this->Flash->error(__('Esta cuenta está inactiva o bloqueada. Contacta al administrador.'));
                 $this->set(compact('roles'));
                 return null;
             }
 
-            // Verificar contraseña
             if ($usuario !== null && password_verify($password, (string)$usuario->password)) {
                 $llaveEntity = null;
-                // Validar llave si es médico o recepcionista
                 if ($requiereLlave) {
                     $llavesTable = $this->fetchTable('LlavesAcceso');
                     $llaveEntity = $llavesTable->find()
@@ -361,8 +313,7 @@ class UsuariosController extends AppController
                             'llave'      => $llaveUnica,
                             'idrol'      => $idrol,
                         ])->first();
-                    
-                    // Si la llave no existe o ya pertenece a otro usuario, lo rebotamos
+
                     $perteneceAOtroUsuario = $llaveEntity !== null
                         && $llaveEntity->id_usuario !== null
                         && (int)$llaveEntity->id_usuario !== (int)$usuario->id_usuario;
@@ -374,7 +325,6 @@ class UsuariosController extends AppController
                         return null;
                     }
 
-                    // Si es su primera vez, la vinculamos y la marcamos como usada
                     if ($llaveEntity->id_usuario === null) {
                         $llaveEntity->id_usuario = $usuario->id_usuario;
                     }
@@ -382,16 +332,13 @@ class UsuariosController extends AppController
                         $llaveEntity->usada = true;
                         $llaveEntity->usada_en = new DateTime();
                     }
-                    
                     $llavesTable->save($llaveEntity);
                 }
 
-                // Login Exitoso
                 $usuario->ultimo_acceso = new DateTime();
                 $usuario->intentos_fallidos = 0;
                 $this->Usuarios->save($usuario, ['checkRules' => false]);
 
-                // Asignar 'rol' explícitamente a la entidad antes de setIdentity
                 $rolEfectivo = strtolower(trim((string)($usuario->role->nombre_rol ?? $nombreRol)));
                 $usuario->set('rol', $rolEfectivo);
 
@@ -411,9 +358,6 @@ class UsuariosController extends AppController
         return null;
     }
 
-    /**
-     * Registro de Usuarios (Genera llave automática para Médicos/Recepción)
-     */
     public function register()
     {
         $this->request->allowMethod(['get', 'post']);
@@ -425,14 +369,12 @@ class UsuariosController extends AppController
             $idrol = (int)($datos['idrol'] ?? 0);
             $nombreRol = strtolower(trim((string)($roles[$idrol] ?? '')));
 
-            // Validar que el rol sea permitido
             if (!in_array($nombreRol, self::ROLES_REGISTRABLES, true)) {
                 $this->Flash->error(__('Selecciona un rol válido.'));
                 $this->set(compact('usuario', 'roles'));
                 return null;
             }
 
-            // Validar campos obligatorios
             $faltantes = [];
             foreach (['usuario', 'email', 'password'] as $campo) {
                 if (trim((string)($datos[$campo] ?? '')) === '') {
@@ -445,13 +387,19 @@ class UsuariosController extends AppController
                 return null;
             }
 
-            // Preparar variables para la llave
+            $password        = (string)($datos['password'] ?? '');
+            $confirmPassword = (string)($datos['confirm_password'] ?? '');
+            if ($password !== $confirmPassword) {
+                $this->Flash->error(__('Las contraseñas no coinciden.'));
+                $this->set(compact('usuario', 'roles'));
+                return null;
+            }
+
             $llavesTable = $this->fetchTable('LlavesAcceso');
             $requiereLlave = in_array($nombreRol, self::ROLES_CON_LLAVE, true);
             $llaveRegistro = null;
             $llaveGenerada = null;
 
-            // GENERACIÓN AUTOMÁTICA DE LA LLAVE
             if ($requiereLlave) {
                 $prefijo = strtoupper(substr($nombreRol, 0, 3));
                 $llaveGenerada = $prefijo . '-' . strtoupper(bin2hex(random_bytes(4)));
@@ -461,7 +409,7 @@ class UsuariosController extends AppController
                 $llaveRegistro->idrol = $idrol;
                 $llaveRegistro->usada = false;
                 $llaveRegistro->creada_en = new DateTime();
-                
+
                 if (!$llavesTable->save($llaveRegistro)) {
                     $this->Flash->error(__('Error al generar la llave de acceso. Contacta al administrador.'));
                     $this->set(compact('usuario', 'roles'));
@@ -469,12 +417,10 @@ class UsuariosController extends AppController
                 }
             }
 
-            // Preparar contraseña
-            $datos['password'] = password_hash((string)$datos['password'], PASSWORD_DEFAULT);
+            $datos['password'] = password_hash($password, PASSWORD_DEFAULT);
             $datos['activo'] = true;
             $usuario = $this->Usuarios->patchEntity($usuario, $datos);
 
-            // Guardar Usuario y actualizar Llave en una Transacción
             $guardado = $this->Usuarios->getConnection()->transactional(
                 function () use ($usuario, $llaveRegistro, $llavesTable) {
                     if (!$this->Usuarios->save($usuario)) {
@@ -491,11 +437,10 @@ class UsuariosController extends AppController
                 }
             );
 
-            // Si todo salió bien, iniciar sesión
             if ($guardado) {
                 $usuario->set('rol', $nombreRol);
                 $this->Authentication->setIdentity($usuario);
-                
+
                 if ($llaveGenerada !== null) {
                     $this->request->getSession()->write('llaveGenerada', $llaveGenerada);
                     $this->Flash->success(
@@ -509,7 +454,6 @@ class UsuariosController extends AppController
                 return $this->redirect($this->redirectByRole($nombreRol));
             }
 
-            // Si falla la transacción, borramos la llave
             if ($llaveRegistro !== null && $llaveRegistro->id_llave) {
                 $llavesTable->delete($llaveRegistro);
             }
@@ -528,8 +472,6 @@ class UsuariosController extends AppController
         $this->Flash->success(__('Has cerrado sesión.'));
         return $this->redirect(['action' => 'login']);
     }
-
-    // --- Métodos Auxiliares ---
 
     private function listarRoles(?array $soloNombres = null): array
     {

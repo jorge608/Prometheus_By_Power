@@ -38,15 +38,36 @@ class FichasAtencionTable extends Table
         parent::initialize($config);
 
         $this->setTable('fichas_atencion');
-        $this->setDisplayField('diagnostico_cie10');
+        $this->setDisplayField('id_ficha');
         $this->setPrimaryKey('id_ficha');
+
+        $this->belongsTo('HistoriaClinica', [
+            'foreignKey' => 'idhistoria',
+            'targetForeignKey' => 'id_historia',
+            'joinType' => 'INNER',
+        ]);
+        $this->belongsTo('Medico', [
+            'foreignKey' => 'idmedico',
+            'targetForeignKey' => 'id_medico',
+            'joinType' => 'INNER',
+        ]);
+        $this->belongsTo('Cita', [
+            'foreignKey' => 'idcita',
+            'targetForeignKey' => 'id_cita',
+            'joinType' => 'LEFT',
+        ]);
+        $this->belongsTo('Triaje', [
+            'foreignKey' => 'idtriaje',
+            'targetForeignKey' => 'id_triaje',
+            'joinType' => 'LEFT',
+        ]);
     }
 
     /**
      * Default validation rules.
      *
-     * @param \Cake\Validation\Validator $validator Validator instance.
-     * @return \Cake\Validation\Validator
+     * @param Validator $validator Validator instance.
+     * @return Validator
      */
     public function validationDefault(Validator $validator): Validator
     {

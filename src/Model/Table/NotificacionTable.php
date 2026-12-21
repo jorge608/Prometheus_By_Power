@@ -76,6 +76,20 @@ class NotificacionTable extends Table
             ->allowEmptyString('url_destino');
 
         $validator
+            ->integer('idcita')
+            ->allowEmptyString('idcita');
+
+        $validator
+            ->scalar('tipo_notificacion')
+            ->maxLength('tipo_notificacion', 50)
+            ->allowEmptyString('tipo_notificacion');
+
+        $validator
+            ->scalar('clave_evento')
+            ->maxLength('clave_evento', 100)
+            ->allowEmptyString('clave_evento');
+
+        $validator
             ->dateTime('creada_en')
             ->notEmptyDateTime('creada_en');
 

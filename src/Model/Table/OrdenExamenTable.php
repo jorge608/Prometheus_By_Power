@@ -67,12 +67,20 @@ class OrdenExamenTable extends Table
             ->notEmptyString('idmedico');
 
         $validator
+            ->integer('idtipo_examen')
+            ->allowEmptyString('idtipo_examen');
+
+        $validator
             ->dateTime('fecha_solicitud')
             ->notEmptyDateTime('fecha_solicitud');
 
         $validator
             ->scalar('estado')
             ->notEmptyString('estado');
+
+        $validator
+            ->scalar('observaciones')
+            ->allowEmptyString('observaciones');
 
         return $validator;
     }

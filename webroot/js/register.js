@@ -1,29 +1,53 @@
 "use strict";
 /**
  * Register — Prometheus by Power
- * Lógica para mostrar aviso de llave según el rol seleccionado.
+ * Lógica para mostrar aviso de llave según el rol seleccionado
+ * y validar la coincidencia de contraseñas en el cliente.
  */
 (() => {
     'use strict';
+    // --- Aviso de llave según rol ---
     const selectRol = document.getElementById('select-rol-register');
     const avisoLlave = document.getElementById('aviso-llave');
-    if (!selectRol || !avisoLlave)
-        return;
-    // Roles que requieren llave
-    const rolesConLlave = ['medico', 'recepcionista'];
-    const toggleAviso = () => {
-        const selectedOption = selectRol.options[selectRol.selectedIndex];
-        const texto = (selectedOption?.text || '').trim().toLowerCase();
-        // Verificamos si el texto del rol seleccionado está en la lista
-        const requiere = rolesConLlave.some(rol => texto.includes(rol));
-        if (requiere) {
-            avisoLlave.style.display = 'block';
-        }
-        else {
-            avisoLlave.style.display = 'none';
-        }
-    };
-    selectRol.addEventListener('change', toggleAviso);
-    // Ejecutar al cargar la página por si hay un rol preseleccionado
-    toggleAviso();
+    if (selectRol && avisoLlave) {
+        // Roles que requieren llave
+        const rolesConLlave = ['medico', 'recepcionista', 'enfermeria'];
+        const toggleAviso = () => {
+            const selectedOption = selectRol.options[selectRol.selectedIndex];
+            const texto = (selectedOption?.text || '').trim().toLowerCase();
+            // Verificamos si el texto del rol seleccionado está en la lista
+            const requiere = rolesConLlave.some(rol => texto.includes(rol));
+            avisoLlave.style.display = requiere ? 'block' : 'none';
+        };
+        selectRol.addEventListener('change', toggleAviso);
+        toggleAviso();
+    }
+    // --- Validación de coincidencia de contraseñas ---
+    const formRegister = document.getElementById('form-register');
+    const inputPassword = document.getElementById('password');
+    const inputConfirm = document.getElementById('confirm-password');
+    if (formRegister && inputPassword && inputConfirm) {
+        formRegister.addEventListener('submit', (event) => {
+            if (inputPassword.value !== inputConfirm.value) {
+                event.preventDefault();
+                inputConfirm.setCustomValidity('Las contraseñas no coinciden.');
+                inputConfirm.reportValidity();
+            }
+            else {
+                inputConfirm.setCustomValidity('');
+            }
+        });
+        // Limpiar el mensaje cuando el usuario vuelva a escribir
+        inputConfirm.addEventListener('input', () => {
+            if (inputPassword.value === inputConfirm.value) {
+                inputConfirm.setCustomValidity('');
+            }
+        });
+        // También limpiar si cambia el campo original
+        inputPassword.addEventListener('input', () => {
+            if (inputPassword.value === inputConfirm.value) {
+                inputConfirm.setCustomValidity('');
+            }
+        });
+    }
 })();

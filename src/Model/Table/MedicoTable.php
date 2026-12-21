@@ -40,25 +40,45 @@ class MedicoTable extends Table
         $this->setTable('medico');
         $this->setDisplayField('nombre');
         $this->setPrimaryKey('id_medico');
+
+        $this->belongsTo('Especialidades', [
+            'className' => 'Especialidades',
+            'foreignKey' => 'idespecialidad',
+            'targetForeignKey' => 'id_especialidad',
+            'joinType' => 'INNER',
+        ]);
+
+         $this->belongsTo('Usuarios', [
+            'className' => 'Usuarios',
+            'foreignKey' => 'idusuario',
+            'targetForeignKey' => 'id_usuario',
+            'joinType' => 'LEFT',
+        ]);
+
+        $this->hasMany('HorarioMedico', [
+            'foreignKey' => 'idmedico',
+            'dependent' => true,
+        ]);
+
+        $this->hasMany('Cita', [
+            'foreignKey' => 'idmedico',
+            'dependent' => false,
+        ]);
+ 
+        $this->hasMany('FichasAtencion', [
+            'foreignKey' => 'idmedico',
+            'dependent' => false,
+        ]);
     }
 
     /**
      * Default validation rules.
      *
-     * @param \Cake\Validation\Validator $validator Validator instance.
-     * @return \Cake\Validation\Validator
+     * @param Validator $validator Validator instance.
+     * @return Validator
      */
     public function validationDefault(Validator $validator): Validator
     {
-        $validator
-            ->integer('idusuario')
-            ->allowEmptyString('idusuario');
-
-        $validator
-            ->integer('idespecialidad')
-            ->requirePresence('idespecialidad', 'create')
-            ->notEmptyString('idespecialidad');
-
         $validator
             ->scalar('nombre')
             ->maxLength('nombre', 100)
@@ -81,45 +101,13 @@ class MedicoTable extends Table
             ->scalar('cmp')
             ->maxLength('cmp', 20)
             ->requirePresence('cmp', 'create')
-            ->notEmptyString('cmp')
-            ->add('cmp', 'unique', ['rule' => 'validateUnique', 'provider' => 'table']);
+            ->notEmptyString('cmp');
 
         $validator
-            ->scalar('telefono')
-            ->maxLength('telefono', 15)
-            ->allowEmptyString('telefono');
-
-        $validator
-            ->email('email')
-            ->allowEmptyString('email');
-
-        $validator
-            ->date('fecha_contratacion')
-            ->allowEmptyDate('fecha_contratacion');
-
-        $validator
-            ->scalar('estado')
-            ->maxLength('estado', 20)
-            ->notEmptyString('estado');
-
-        $validator
-            ->dateTime('creado_en')
-            ->notEmptyDateTime('creado_en');
+            ->integer('idespecialidad')
+            ->requirePresence('idespecialidad', 'create')
+            ->notEmptyString('idespecialidad');
 
         return $validator;
-    }
-
-    /**
-     * Returns a rules checker object that will be used for validating
-     * application integrity.
-     *
-     * @param \Cake\ORM\RulesChecker $rules The rules object to be modified.
-     * @return \Cake\ORM\RulesChecker
-     */
-    public function buildRules(RulesChecker $rules): RulesChecker
-    {
-        $rules->add($rules->isUnique(['cmp']), ['errorField' => 'cmp']);
-
-        return $rules;
     }
 }

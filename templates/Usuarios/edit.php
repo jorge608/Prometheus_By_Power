@@ -21,7 +21,19 @@
                 'type' => 'password',
                 'value' => '',
                 'autocomplete' => 'new-password',
+                'required' => false,
             ]) ?>
+            <div class="mb-3">
+                <?= $this->Form->control('confirm_password', [
+                    'label' => ['text' => 'Repetir contraseña (solo si cambias la actual)', 'class' => 'form-label small fw-semibold'],
+                    'type' => 'password',
+                    'class' => 'form-control',
+                    'value' => '',
+                    'autocomplete' => 'new-password',
+                    'required' => false,
+                    'minlength' => 6,
+                ]) ?>
+            </div>
             <?= $this->Form->control('idrol', ['label' => 'Rol', 'options' => $roles]) ?>
             <?= $this->Form->control('activo', ['label' => 'Cuenta activa', 'type' => 'checkbox']) ?>
             <?= $this->Form->button('Guardar cambios', ['class' => 'btn btn-primary']) ?>

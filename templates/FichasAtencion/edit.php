@@ -2,6 +2,10 @@
 /**
  * @var \App\View\AppView $this
  * @var \App\Model\Entity\FichasAtencion $fichasAtencionEntity
+ * @var array<int, string> $historias
+ * @var array<int, string> $medicos
+ * @var array<int, string> $citas
+ * @var array<int, string> $triajes
  */
 ?>
 <div class="row">
@@ -22,10 +26,10 @@
             <fieldset>
                 <legend><?= __('Edit Fichas Atencion') ?></legend>
                 <?php
-                    echo $this->Form->control('idhistoria');
-                    echo $this->Form->control('idmedico');
-                    echo $this->Form->control('idcita');
-                    echo $this->Form->control('idtriaje');
+                    echo $this->Form->control('idhistoria', ['options' => $historias]);
+                    echo $this->Form->control('idmedico', ['options' => $medicos]);
+                    echo $this->Form->control('idcita', ['options' => $citas, 'empty' => true]);
+                    echo $this->Form->control('idtriaje', ['options' => $triajes, 'empty' => true]);
                     echo $this->Form->control('fecha_hora');
                     echo $this->Form->control('subjetivo');
                     echo $this->Form->control('objetivo');

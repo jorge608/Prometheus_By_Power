@@ -40,6 +40,22 @@ class PagosTable extends Table
         $this->setTable('pagos');
         $this->setDisplayField('dni');
         $this->setPrimaryKey('id_pago');
+
+        $this->belongsTo('Paciente', [
+            'foreignKey' => 'dni',
+            'targetForeignKey' => 'dni',
+            'joinType' => 'INNER',
+        ]);
+        $this->belongsTo('Cita', [
+            'foreignKey' => 'idcita',
+            'targetForeignKey' => 'id_cita',
+            'joinType' => 'LEFT',
+        ]);
+        $this->belongsTo('Factura', [
+            'foreignKey' => 'idfactura',
+            'targetForeignKey' => 'id_factura',
+            'joinType' => 'LEFT',
+        ]);
     }
 
     /**

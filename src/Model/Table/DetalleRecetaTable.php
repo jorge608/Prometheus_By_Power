@@ -40,6 +40,12 @@ class DetalleRecetaTable extends Table
         $this->setTable('detalle_receta');
         $this->setDisplayField('dosis');
         $this->setPrimaryKey('id_detalle');
+
+        $this->belongsTo('Medicamento', [
+            'foreignKey' => 'idmedicamento',
+            'targetForeignKey' => 'id_medicamento',
+            'joinType' => 'INNER',
+        ]);
     }
 
     /**

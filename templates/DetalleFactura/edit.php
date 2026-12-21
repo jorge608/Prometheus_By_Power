@@ -2,6 +2,7 @@
 /**
  * @var \App\View\AppView $this
  * @var \App\Model\Entity\DetalleFactura $detalleFacturaEntity
+ * @var array<int, string> $facturas
  */
 ?>
 <div class="row">
@@ -22,7 +23,7 @@
             <fieldset>
                 <legend><?= __('Edit Detalle Factura') ?></legend>
                 <?php
-                    echo $this->Form->control('idfactura');
+                    echo $this->Form->control('idfactura', ['options' => $facturas]);
                     echo $this->Form->control('concepto');
                     echo $this->Form->control('cantidad');
                     echo $this->Form->control('precio_unitario');

@@ -2,6 +2,9 @@
 /**
  * @var \App\View\AppView $this
  * @var \App\Model\Entity\Pago $pago
+ * @var array<string, string> $pacientes
+ * @var array<int, string> $citas
+ * @var array<int, string> $facturas
  */
 ?>
 <div class="row">
@@ -17,14 +20,14 @@
             <fieldset>
                 <legend><?= __('Add Pago') ?></legend>
                 <?php
-                    echo $this->Form->control('dni');
-                    echo $this->Form->control('idcita');
+                    echo $this->Form->control('dni', ['options' => $pacientes]);
+                    echo $this->Form->control('idcita', ['options' => $citas, 'empty' => true]);
                     echo $this->Form->control('monto_total');
                     echo $this->Form->control('metodo_pago');
                     echo $this->Form->control('estado_pago');
                     echo $this->Form->control('codigo_transaccion');
                     echo $this->Form->control('fecha_pago');
-                    echo $this->Form->control('idfactura');
+                    echo $this->Form->control('idfactura', ['options' => $facturas, 'empty' => true]);
                 ?>
             </fieldset>
             <?= $this->Form->button(__('Submit')) ?>

@@ -2,6 +2,8 @@
 /**
  * @var \App\View\AppView $this
  * @var \App\Model\Entity\Factura $facturaEntity
+ * @var array<string, string> $pacientes
+ * @var array<int, string> $citas
  */
 ?>
 <div class="row">
@@ -17,8 +19,8 @@
             <fieldset>
                 <legend><?= __('Add Factura') ?></legend>
                 <?php
-                    echo $this->Form->control('dni');
-                    echo $this->Form->control('idcita');
+                    echo $this->Form->control('dni', ['options' => $pacientes]);
+                    echo $this->Form->control('idcita', ['options' => $citas, 'empty' => true]);
                     echo $this->Form->control('numero_factura');
                     echo $this->Form->control('tipo_comprobante');
                     echo $this->Form->control('subtotal');

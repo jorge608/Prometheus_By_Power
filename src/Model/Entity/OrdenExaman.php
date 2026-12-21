@@ -12,8 +12,10 @@ use Cake\ORM\Entity;
  * @property int $idficha
  * @property string $dni
  * @property int $idmedico
+ * @property int|null $idtipo_examen
  * @property \Cake\I18n\DateTime $fecha_solicitud
  * @property string $estado
+ * @property string|null $observaciones
  */
 class OrdenExaman extends Entity
 {
@@ -30,7 +32,9 @@ class OrdenExaman extends Entity
         'idficha' => true,
         'dni' => true,
         'idmedico' => true,
+        'idtipo_examen' => true,
         'fecha_solicitud' => true,
         'estado' => true,
+        'observaciones' => true,
     ];
 }

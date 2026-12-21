@@ -1,7 +1,8 @@
 <?php
 /**
  * @var \App\View\AppView $this
- * @var \App\Model\Entity\Triaje $triajeEntity
+ * @var \App\Model\Entity\Triaje $triaje
+ * @var array<string, string> $pacientes
  */
 ?>
 <div class="row">
@@ -13,11 +14,11 @@
     </aside>
     <div class="column column-80">
         <div class="triaje form content">
-            <?= $this->Form->create($triajeEntity) ?>
+            <?= $this->Form->create($triaje) ?>
             <fieldset>
                 <legend><?= __('Add Triaje') ?></legend>
                 <?php
-                    echo $this->Form->control('dni');
+                    echo $this->Form->control('dni', ['options' => $pacientes]);
                     echo $this->Form->control('fecha_llegada');
                     echo $this->Form->control('peso');
                     echo $this->Form->control('altura');

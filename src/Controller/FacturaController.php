@@ -17,7 +17,7 @@ class FacturaController extends AppController
      */
     public function index()
     {
-        $query = $this->Factura->find();
+        $query = $this->Factura->find()->contain(['Paciente', 'Cita']);
         $factura = $this->paginate($query);
 
         $this->set(compact('factura'));
@@ -32,7 +32,8 @@ class FacturaController extends AppController
      */
     public function view($id = null)
     {
-        $facturaEntity = $this->Factura->get($id, contain: []);
+        $facturaEntity = $this->Factura->get($id, contain: ['Paciente', 'Cita']);
+        $this->setFormOptions();
         $this->set(compact('facturaEntity'));
     }
 
@@ -65,7 +66,7 @@ class FacturaController extends AppController
      */
     public function edit($id = null)
     {
-        $facturaEntity = $this->Factura->get($id, contain: []);
+        $facturaEntity = $this->Factura->get($id, contain: ['Paciente', 'Cita']);
         if ($this->request->is(['patch', 'post', 'put'])) {
             $facturaEntity = $this->Factura->patchEntity($facturaEntity, $this->request->getData());
             if ($this->Factura->save($facturaEntity)) {
@@ -75,6 +76,7 @@ class FacturaController extends AppController
             }
             $this->Flash->error(__('The factura could not be saved. Please, try again.'));
         }
+        $this->setFormOptions();
         $this->set(compact('facturaEntity'));
     }
 
@@ -96,5 +98,22 @@ class FacturaController extends AppController
         }
 
         return $this->redirect(['action' => 'index']);
+    }
+
+    /**
+     * Load related records for the create and edit forms.
+     *
+     * @return void
+     */
+    private function setFormOptions(): void
+    {
+        $pacientes = $this->fetchTable('Paciente')
+            ->find('list', keyField: 'dni', valueField: 'nombre')
+            ->toArray();
+        $citas = $this->fetchTable('Cita')
+            ->find('list', keyField: 'id_cita', valueField: 'id_cita')
+            ->toArray();
+
+        $this->set(compact('pacientes', 'citas'));
     }
 }

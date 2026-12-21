@@ -17,7 +17,7 @@ class DetalleFacturaController extends AppController
      */
     public function index()
     {
-        $query = $this->DetalleFactura->find();
+        $query = $this->DetalleFactura->find()->contain(['Factura']);
         $detalleFactura = $this->paginate($query);
 
         $this->set(compact('detalleFactura'));
@@ -32,7 +32,8 @@ class DetalleFacturaController extends AppController
      */
     public function view($id = null)
     {
-        $detalleFacturaEntity = $this->DetalleFactura->get($id, contain: []);
+        $detalleFacturaEntity = $this->DetalleFactura->get($id, contain: ['Factura']);
+        $this->setFormOptions();
         $this->set(compact('detalleFacturaEntity'));
     }
 
@@ -65,7 +66,7 @@ class DetalleFacturaController extends AppController
      */
     public function edit($id = null)
     {
-        $detalleFacturaEntity = $this->DetalleFactura->get($id, contain: []);
+        $detalleFacturaEntity = $this->DetalleFactura->get($id, contain: ['Factura']);
         if ($this->request->is(['patch', 'post', 'put'])) {
             $detalleFacturaEntity = $this->DetalleFactura->patchEntity($detalleFacturaEntity, $this->request->getData());
             if ($this->DetalleFactura->save($detalleFacturaEntity)) {
@@ -75,6 +76,7 @@ class DetalleFacturaController extends AppController
             }
             $this->Flash->error(__('The detalle factura could not be saved. Please, try again.'));
         }
+        $this->setFormOptions();
         $this->set(compact('detalleFacturaEntity'));
     }
 
@@ -96,5 +98,19 @@ class DetalleFacturaController extends AppController
         }
 
         return $this->redirect(['action' => 'index']);
+    }
+
+    /**
+     * Load related records for the create and edit forms.
+     *
+     * @return void
+     */
+    private function setFormOptions(): void
+    {
+        $facturas = $this->fetchTable('Factura')
+            ->find('list', keyField: 'id_factura', valueField: 'numero_factura')
+            ->toArray();
+
+        $this->set(compact('facturas'));
     }
 }

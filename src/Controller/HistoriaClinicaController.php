@@ -15,11 +15,22 @@ class HistoriaClinicaController extends AppController
      *
      * @return \Cake\Http\Response|null|void Renders view
      */
+
+    public function initialize(): void
+    {
+        parent::initialize();
+        $this->loadComponent('Flash');
+    }
+
     public function index()
     {
-        $query = $this->HistoriaClinica->find();
-        $historiaClinica = $this->paginate($query);
+        $this->viewBuilder()->setLayout('admin');
 
+        $query = $this->HistoriaClinica->find()
+            ->contain(['Paciente'])
+            ->orderBy(['HistoriaClinica.fecha_apertura' => 'DESC']);
+
+        $historiaClinica = $this->paginate($query);
         $this->set(compact('historiaClinica'));
     }
 
@@ -32,8 +43,9 @@ class HistoriaClinicaController extends AppController
      */
     public function view($id = null)
     {
-        $historiaClinicaEntity = $this->HistoriaClinica->get($id, contain: []);
-        $this->set(compact('historiaClinicaEntity'));
+        $this->viewBuilder()->setLayout('admin');
+        $historiaClinica = $this->HistoriaClinica->get($id, contain: ['Paciente', 'FichasAtencion']);
+        $this->set(compact('historiaClinica'));
     }
 
     /**
@@ -43,17 +55,24 @@ class HistoriaClinicaController extends AppController
      */
     public function add()
     {
-        $historiaClinicaEntity = $this->HistoriaClinica->newEmptyEntity();
-        if ($this->request->is('post')) {
-            $historiaClinicaEntity = $this->HistoriaClinica->patchEntity($historiaClinicaEntity, $this->request->getData());
-            if ($this->HistoriaClinica->save($historiaClinicaEntity)) {
-                $this->Flash->success(__('The historia clinica has been saved.'));
+        $this->viewBuilder()->setLayout('admin');
+        $historiaClinica = $this->HistoriaClinica->newEmptyEntity();
 
+        if ($this->request->is('post')) {
+            $historiaClinica = $this->HistoriaClinica->patchEntity($historiaClinica, $this->request->getData());
+            if ($this->HistoriaClinica->save($historiaClinica)) {
+                $this->Flash->success(__('La historia clínica ha sido creada.'));
                 return $this->redirect(['action' => 'index']);
             }
-            $this->Flash->error(__('The historia clinica could not be saved. Please, try again.'));
+            $this->Flash->error(__('No se pudo crear la historia clínica.'));
         }
-        $this->set(compact('historiaClinicaEntity'));
+
+        $pacientes = $this->HistoriaClinica->Paciente->find('list', [
+            'keyField' => 'dni',
+            'valueField' => 'nombre',
+        ])->all();
+
+        $this->set(compact('historiaClinica', 'pacientes'));
     }
 
     /**
@@ -65,17 +84,24 @@ class HistoriaClinicaController extends AppController
      */
     public function edit($id = null)
     {
-        $historiaClinicaEntity = $this->HistoriaClinica->get($id, contain: []);
-        if ($this->request->is(['patch', 'post', 'put'])) {
-            $historiaClinicaEntity = $this->HistoriaClinica->patchEntity($historiaClinicaEntity, $this->request->getData());
-            if ($this->HistoriaClinica->save($historiaClinicaEntity)) {
-                $this->Flash->success(__('The historia clinica has been saved.'));
+        $this->viewBuilder()->setLayout('admin');
+        $historiaClinica = $this->HistoriaClinica->get($id);
 
+        if ($this->request->is(['patch', 'post', 'put'])) {
+            $historiaClinica = $this->HistoriaClinica->patchEntity($historiaClinica, $this->request->getData());
+            if ($this->HistoriaClinica->save($historiaClinica)) {
+                $this->Flash->success(__('La historia clínica ha sido actualizada.'));
                 return $this->redirect(['action' => 'index']);
             }
-            $this->Flash->error(__('The historia clinica could not be saved. Please, try again.'));
+            $this->Flash->error(__('No se pudo actualizar la historia clínica.'));
         }
-        $this->set(compact('historiaClinicaEntity'));
+
+        $pacientes = $this->HistoriaClinica->Paciente->find('list', [
+            'keyField' => 'dni',
+            'valueField' => 'nombre',
+        ])->all();
+
+        $this->set(compact('historiaClinica', 'pacientes'));
     }
 
     /**
@@ -88,11 +114,12 @@ class HistoriaClinicaController extends AppController
     public function delete($id = null)
     {
         $this->request->allowMethod(['post', 'delete']);
-        $historiaClinicaEntity = $this->HistoriaClinica->get($id);
-        if ($this->HistoriaClinica->delete($historiaClinicaEntity)) {
-            $this->Flash->success(__('The historia clinica has been deleted.'));
+        $historiaClinica = $this->HistoriaClinica->get($id);
+
+        if ($this->HistoriaClinica->delete($historiaClinica)) {
+            $this->Flash->success(__('La historia clínica fue eliminada.'));
         } else {
-            $this->Flash->error(__('The historia clinica could not be deleted. Please, try again.'));
+            $this->Flash->error(__('No se pudo eliminar la historia clínica.'));
         }
 
         return $this->redirect(['action' => 'index']);

@@ -40,6 +40,12 @@ class DetalleFacturaTable extends Table
         $this->setTable('detalle_factura');
         $this->setDisplayField('concepto');
         $this->setPrimaryKey('id_detalle_fact');
+
+        $this->belongsTo('Factura', [
+            'foreignKey' => 'idfactura',
+            'targetForeignKey' => 'id_factura',
+            'joinType' => 'INNER',
+        ]);
     }
 
     /**

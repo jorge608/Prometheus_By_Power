@@ -15,12 +15,23 @@ class TriajeController extends AppController
      *
      * @return \Cake\Http\Response|null|void Renders view
      */
+
+    public function initialize(): void
+    {
+        parent::initialize();
+        $this->loadComponent('Flash');
+    }
+
     public function index()
     {
-        $query = $this->Triaje->find();
-        $triaje = $this->paginate($query);
+        $this->viewBuilder()->setLayout('admin');
 
-        $this->set(compact('triaje'));
+        $query = $this->Triaje->find()
+            ->contain(['Paciente'])
+            ->orderBy(['Triaje.fecha_llegada' => 'DESC']);
+
+        $triajes = $this->paginate($query);
+        $this->set(compact('triajes'));
     }
 
     /**
@@ -32,8 +43,9 @@ class TriajeController extends AppController
      */
     public function view($id = null)
     {
-        $triajeEntity = $this->Triaje->get($id, contain: []);
-        $this->set(compact('triajeEntity'));
+        $this->viewBuilder()->setLayout('admin');
+        $triaje = $this->Triaje->get($id, contain: ['Paciente']);
+        $this->set(compact('triaje'));
     }
 
     /**
@@ -43,17 +55,24 @@ class TriajeController extends AppController
      */
     public function add()
     {
-        $triajeEntity = $this->Triaje->newEmptyEntity();
-        if ($this->request->is('post')) {
-            $triajeEntity = $this->Triaje->patchEntity($triajeEntity, $this->request->getData());
-            if ($this->Triaje->save($triajeEntity)) {
-                $this->Flash->success(__('The triaje has been saved.'));
+        $this->viewBuilder()->setLayout('admin');
+        $triaje = $this->Triaje->newEmptyEntity();
 
+        if ($this->request->is('post')) {
+            $triaje = $this->Triaje->patchEntity($triaje, $this->request->getData());
+            if ($this->Triaje->save($triaje)) {
+                $this->Flash->success(__('El triaje ha sido registrado.'));
                 return $this->redirect(['action' => 'index']);
             }
-            $this->Flash->error(__('The triaje could not be saved. Please, try again.'));
+            $this->Flash->error(__('No se pudo registrar el triaje.'));
         }
-        $this->set(compact('triajeEntity'));
+
+        $pacientes = $this->Triaje->Paciente->find('list', [
+            'keyField' => 'dni',
+            'valueField' => 'nombre',
+        ])->all();
+
+        $this->set(compact('triaje', 'pacientes'));
     }
 
     /**
@@ -65,17 +84,24 @@ class TriajeController extends AppController
      */
     public function edit($id = null)
     {
-        $triajeEntity = $this->Triaje->get($id, contain: []);
-        if ($this->request->is(['patch', 'post', 'put'])) {
-            $triajeEntity = $this->Triaje->patchEntity($triajeEntity, $this->request->getData());
-            if ($this->Triaje->save($triajeEntity)) {
-                $this->Flash->success(__('The triaje has been saved.'));
+        $this->viewBuilder()->setLayout('admin');
+        $triaje = $this->Triaje->get($id);
 
+        if ($this->request->is(['patch', 'post', 'put'])) {
+            $triaje = $this->Triaje->patchEntity($triaje, $this->request->getData());
+            if ($this->Triaje->save($triaje)) {
+                $this->Flash->success(__('El triaje ha sido actualizado.'));
                 return $this->redirect(['action' => 'index']);
             }
-            $this->Flash->error(__('The triaje could not be saved. Please, try again.'));
+            $this->Flash->error(__('No se pudo actualizar el triaje.'));
         }
-        $this->set(compact('triajeEntity'));
+
+        $pacientes = $this->Triaje->Paciente->find('list', [
+            'keyField' => 'dni',
+            'valueField' => 'nombre',
+        ])->all();
+
+        $this->set(compact('triaje', 'pacientes'));
     }
 
     /**
@@ -88,11 +114,12 @@ class TriajeController extends AppController
     public function delete($id = null)
     {
         $this->request->allowMethod(['post', 'delete']);
-        $triajeEntity = $this->Triaje->get($id);
-        if ($this->Triaje->delete($triajeEntity)) {
-            $this->Flash->success(__('The triaje has been deleted.'));
+        $triaje = $this->Triaje->get($id);
+
+        if ($this->Triaje->delete($triaje)) {
+            $this->Flash->success(__('El triaje fue eliminado.'));
         } else {
-            $this->Flash->error(__('The triaje could not be deleted. Please, try again.'));
+            $this->Flash->error(__('No se pudo eliminar el triaje.'));
         }
 
         return $this->redirect(['action' => 'index']);

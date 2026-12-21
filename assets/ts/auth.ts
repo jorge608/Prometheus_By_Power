@@ -23,15 +23,15 @@
 
     const parseRolesConLlave = (form: HTMLFormElement): string[] => {
         const raw = (form.dataset as LoginFormDataset).conLlave;
-        if (!raw) return ['medico', 'recepcionista'];
+        if (!raw) return ['medico', 'recepcionista', 'enfermeria'];
         try {
             const parsed: unknown = JSON.parse(raw);
             if (Array.isArray(parsed) && parsed.every((v): v is string => typeof v === 'string')) {
                 return parsed.map((r) => r.toLowerCase().trim());
             }
-            return ['medico', 'recepcionista'];
+            return ['medico', 'recepcionista', 'enfermeria'];
         } catch {
-            return ['medico', 'recepcionista'];
+            return ['medico', 'recepcionista', 'enfermeria'];
         }
     };
 

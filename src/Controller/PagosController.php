@@ -17,7 +17,7 @@ class PagosController extends AppController
      */
     public function index()
     {
-        $query = $this->Pagos->find();
+        $query = $this->Pagos->find()->contain(['Paciente', 'Cita', 'Factura']);
         $pagos = $this->paginate($query);
 
         $this->set(compact('pagos'));
@@ -32,7 +32,8 @@ class PagosController extends AppController
      */
     public function view($id = null)
     {
-        $pago = $this->Pagos->get($id, contain: []);
+        $pago = $this->Pagos->get($id, contain: ['Paciente', 'Cita', 'Factura']);
+        $this->setFormOptions();
         $this->set(compact('pago'));
     }
 
@@ -65,7 +66,7 @@ class PagosController extends AppController
      */
     public function edit($id = null)
     {
-        $pago = $this->Pagos->get($id, contain: []);
+        $pago = $this->Pagos->get($id, contain: ['Paciente', 'Cita', 'Factura']);
         if ($this->request->is(['patch', 'post', 'put'])) {
             $pago = $this->Pagos->patchEntity($pago, $this->request->getData());
             if ($this->Pagos->save($pago)) {
@@ -75,6 +76,7 @@ class PagosController extends AppController
             }
             $this->Flash->error(__('The pago could not be saved. Please, try again.'));
         }
+        $this->setFormOptions();
         $this->set(compact('pago'));
     }
 
@@ -96,5 +98,25 @@ class PagosController extends AppController
         }
 
         return $this->redirect(['action' => 'index']);
+    }
+
+    /**
+     * Load related records for the create and edit forms.
+     *
+     * @return void
+     */
+    private function setFormOptions(): void
+    {
+        $pacientes = $this->fetchTable('Paciente')
+            ->find('list', keyField: 'dni', valueField: 'nombre')
+            ->toArray();
+        $citas = $this->fetchTable('Cita')
+            ->find('list', keyField: 'id_cita', valueField: 'id_cita')
+            ->toArray();
+        $facturas = $this->fetchTable('Factura')
+            ->find('list', keyField: 'id_factura', valueField: 'numero_factura')
+            ->toArray();
+
+        $this->set(compact('pacientes', 'citas', 'facturas'));
     }
 }

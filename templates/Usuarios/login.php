@@ -9,7 +9,7 @@
 $this->assign('title', 'Iniciar sesión — Prometheus by Power');
 
 // Roles que requieren llave (deben coincidir con UsuariosController::ROLES_CON_LLAVE)
-$slugsConLlave = ['medico', 'recepcionista'];
+$slugsConLlave = ['medico', 'recepcionista', 'enfermeria'];
 $slugToId = [];
 $idToSlug = [];
 foreach ($roles as $idRol => $nombreRol) {

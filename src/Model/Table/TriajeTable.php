@@ -3,51 +3,45 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
-use Cake\ORM\Query\SelectQuery;
-use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
 
-/**
- * Triaje Model
- *
- * @method \App\Model\Entity\Triaje newEmptyEntity()
- * @method \App\Model\Entity\Triaje newEntity(array $data, array $options = [])
- * @method array<\App\Model\Entity\Triaje> newEntities(array $data, array $options = [])
- * @method \App\Model\Entity\Triaje get(mixed $primaryKey, array|string $finder = 'all', \Psr\SimpleCache\CacheInterface|string|null $cache = null, \Closure|string|null $cacheKey = null, mixed ...$args)
- * @method \App\Model\Entity\Triaje findOrCreate($search, ?callable $callback = null, array $options = [])
- * @method \App\Model\Entity\Triaje patchEntity(\Cake\Datasource\EntityInterface $entity, array $data, array $options = [])
- * @method array<\App\Model\Entity\Triaje> patchEntities(iterable $entities, array $data, array $options = [])
- * @method \App\Model\Entity\Triaje|false save(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method \App\Model\Entity\Triaje saveOrFail(\Cake\Datasource\EntityInterface $entity, array $options = [])
- * @method iterable<\App\Model\Entity\Triaje>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Triaje>|false saveMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\Triaje>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Triaje> saveManyOrFail(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\Triaje>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Triaje>|false deleteMany(iterable $entities, array $options = [])
- * @method iterable<\App\Model\Entity\Triaje>|\Cake\Datasource\ResultSetInterface<\App\Model\Entity\Triaje> deleteManyOrFail(iterable $entities, array $options = [])
- */
 class TriajeTable extends Table
 {
-    /**
-     * Initialize method
-     *
-     * @param array<string, mixed> $config The configuration for the Table.
-     * @return void
-     */
     public function initialize(array $config): void
     {
         parent::initialize($config);
 
         $this->setTable('triaje');
-        $this->setDisplayField('dni');
+        $this->setDisplayField('id_triaje');
         $this->setPrimaryKey('id_triaje');
+
+        $this->belongsTo('Paciente', [
+            'className' => 'Paciente',
+            'foreignKey' => 'dni',
+            'targetForeignKey' => 'dni',
+            'joinType' => 'INNER',
+        ]);
+
+        $this->belongsTo('Cita', [
+            'foreignKey' => 'idcita',
+            'bindingKey' => 'id_cita',
+            'joinType' => 'LEFT',
+        ]);
+
+        $this->belongsTo('Enfermera', [
+            'className' => 'Usuarios',
+            'foreignKey' => 'idusuario_enfermera',
+            'bindingKey' => 'id_usuario',
+            'joinType' => 'LEFT',
+        ]);
+
+        $this->hasMany('FichasAtencion', [
+            'foreignKey' => 'idtriaje',
+            'dependent' => false,
+        ]);
     }
 
-    /**
-     * Default validation rules.
-     *
-     * @param \Cake\Validation\Validator $validator Validator instance.
-     * @return \Cake\Validation\Validator
-     */
     public function validationDefault(Validator $validator): Validator
     {
         $validator
@@ -57,16 +51,20 @@ class TriajeTable extends Table
             ->notEmptyString('dni');
 
         $validator
-            ->dateTime('fecha_llegada')
-            ->notEmptyDateTime('fecha_llegada');
+            ->integer('idcita')
+            ->allowEmptyString('idcita');
 
         $validator
-            ->decimal('peso')
+            ->integer('idusuario_enfermera')
+            ->allowEmptyString('idusuario_enfermera');
+
+        $validator
+            ->numeric('peso')
             ->requirePresence('peso', 'create')
             ->notEmptyString('peso');
 
         $validator
-            ->decimal('altura')
+            ->numeric('altura')
             ->requirePresence('altura', 'create')
             ->notEmptyString('altura');
 
@@ -81,13 +79,23 @@ class TriajeTable extends Table
             ->notEmptyString('frecuencia_respiratoria');
 
         $validator
-            ->decimal('temperatura')
+            ->numeric('temperatura')
             ->requirePresence('temperatura', 'create')
             ->notEmptyString('temperatura');
 
         $validator
             ->scalar('observaciones')
             ->allowEmptyString('observaciones');
+
+        $validator
+            ->scalar('estado')
+            ->maxLength('estado', 20)
+            ->allowEmptyString('estado')
+            ->inList('estado', ['pendiente', 'completado'], __('Estado de triaje inválido.'));
+
+        $validator
+            ->dateTime('completado_en')
+            ->allowEmptyDateTime('completado_en');
 
         return $validator;
     }

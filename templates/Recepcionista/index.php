@@ -2,19 +2,20 @@
 /**
  * @var \App\View\AppView $this
  * @var \Authentication\IdentityInterface|null $perfilUsuario
- * @var iterable $recepcionistasAutorizados
  * @var int $totalPacientes
+ * @var iterable $pacientes
  * @var iterable $citasHoy
+ * @var int|null $pendientesCount
  */
 $datosPerfil = $perfilUsuario?->getOriginalData();
 $username = (string)($datosPerfil['usuario'] ?? 'Recepcionista');
 $email = (string)($datosPerfil['email'] ?? '—');
 $rol = (string)($datosPerfil['rol'] ?? 'recepcionista');
 $idUsuario = (string)($datosPerfil['id_usuario'] ?? '—');
+$pendientes = (int)($pendientesCount ?? 0);
 ?>
 
 <div class="container-fluid py-4">
-    <!-- Tarjeta de Perfil del Recepcionista -->
     <div class="card mb-4 shadow-sm">
         <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
@@ -26,47 +27,50 @@ $idUsuario = (string)($datosPerfil['id_usuario'] ?? '—');
                     &middot; <strong>Pacientes:</strong> <?= h((string)$totalPacientes) ?>
                 </p>
             </div>
-            <div class="d-flex flex-wrap gap-2">
+            <div class="d-flex flex-wrap gap-2 align-items-center">
                 <?= $this->Html->link(
-                    'Registrar Paciente',
-                    ['controller' => 'Paciente', 'action' => 'add'],
-                    ['class' => 'btn btn-primary']
+                    $pendientes > 0 ? 'Citas pendientes (' . $pendientes . ')' : 'Citas pendientes',
+                    ['controller' => 'Recepcionista', 'action' => 'citasPendientes'],
+                    ['class' => 'btn btn-warning']
                 ) ?>
-                <?= $this->Html->link(
-                    'Agendar Cita',
-                    ['controller' => 'Cita', 'action' => 'add'],
-                    ['class' => 'btn btn-outline-primary']
-                ) ?>
-                <?= $this->Html->link(
-                    'Registrar Triaje',
-                    ['controller' => 'Triaje', 'action' => 'add'],
-                    ['class' => 'btn btn-outline-secondary']
-                ) ?>
+                <?= $this->Html->link('Agendar Cita', ['controller' => 'Cita', 'action' => 'add'], ['class' => 'btn btn-primary']) ?>
+                <?= $this->Html->link('Ver todas las citas', ['controller' => 'Cita', 'action' => 'index'], ['class' => 'btn btn-outline-primary']) ?>
+
+                <!-- CERRAR SESIÓN: Formulario POST (igual que en default.php) -->
+                <?= $this->Form->create(null, [
+                    'url' => ['controller' => 'Usuarios', 'action' => 'logout'],
+                    'class' => 'd-inline m-0',
+                ]) ?>
+                    <button type="submit" class="btn btn-outline-danger">Cerrar sesión</button>
+                <?= $this->Form->end() ?>
             </div>
         </div>
     </div>
 
-    <!-- Accesos directos -->
     <div class="row g-3 mb-4">
-        <div class="col-md-3">
+        <div class="col-md-4">
             <div class="card h-100 shadow-sm">
                 <div class="card-body">
-                    <h6 class="fw-semibold">Pacientes</h6>
-                    <p class="small text-muted">Registra y edita fichas de pacientes.</p>
-                    <?= $this->Html->link('Gestionar pacientes', ['controller' => 'Paciente', 'action' => 'index'], ['class' => 'btn btn-sm btn-outline-dark']) ?>
+                    <h6 class="fw-semibold">Citas pendientes</h6>
+                    <p class="small text-muted">Acepta las citas que los pacientes agendaron.</p>
+                    <?= $this->Html->link(
+                        $pendientes > 0 ? 'Ver pendientes (' . $pendientes . ')' : 'Ver pendientes',
+                        ['controller' => 'Recepcionista', 'action' => 'citasPendientes'],
+                        ['class' => 'btn btn-sm btn-outline-warning']
+                    ) ?>
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-md-4">
             <div class="card h-100 shadow-sm">
                 <div class="card-body">
                     <h6 class="fw-semibold">Citas</h6>
-                    <p class="small text-muted">Agenda o cancela citas médicas.</p>
-                    <?= $this->Html->link('Ver citas', ['controller' => 'Cita', 'action' => 'index'], ['class' => 'btn btn-sm btn-outline-dark']) ?>
+                    <p class="small text-muted">Agenda o consulta citas médicas.</p>
+                    <?= $this->Html->link('Ver todas las citas', ['controller' => 'Cita', 'action' => 'index'], ['class' => 'btn btn-sm btn-outline-dark']) ?>
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-md-4">
             <div class="card h-100 shadow-sm">
                 <div class="card-body">
                     <h6 class="fw-semibold">Médicos</h6>
@@ -75,20 +79,13 @@ $idUsuario = (string)($datosPerfil['id_usuario'] ?? '—');
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <h6 class="fw-semibold">Facturación</h6>
-                    <p class="small text-muted">Emite y cobra comprobantes.</p>
-                    <?= $this->Html->link('Ver pagos', ['controller' => 'Factura', 'action' => 'index'], ['class' => 'btn btn-sm btn-outline-dark']) ?>
-                </div>
-            </div>
-        </div>
     </div>
 
-    <!-- Citas de hoy -->
     <div class="card mb-4 shadow-sm">
-        <div class="card-header fw-semibold">Citas de hoy (<?= h(date('d/m/Y')) ?>)</div>
+        <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+            <span>Citas de hoy (<?= h(date('d/m/Y')) ?>)</span>
+            <?= $this->Html->link('Ver todas', ['controller' => 'Cita', 'action' => 'index'], ['class' => 'small']) ?>
+        </div>
         <div class="card-body">
             <?php if (!empty($citasHoy) && count($citasHoy) > 0): ?>
                 <div class="table-responsive">
@@ -99,7 +96,9 @@ $idUsuario = (string)($datosPerfil['id_usuario'] ?? '—');
                                 <th>DNI</th>
                                 <th>Paciente</th>
                                 <th>Médico</th>
+                                <th>Especialidad</th>
                                 <th>Estado</th>
+                                <th>Acción</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -109,7 +108,15 @@ $idUsuario = (string)($datosPerfil['id_usuario'] ?? '—');
                                     <td><?= h($cita->dni) ?></td>
                                     <td><?= h($cita->paciente->nombre ?? $cita->dni) ?></td>
                                     <td><?= h($cita->medico->nombre ?? 'Médico #' . $cita->idmedico) ?></td>
+                                    <td><?= h($cita->medico->especialidade->nombre_especialidad ?? '—') ?></td>
                                     <td><span class="badge bg-secondary"><?= h($cita->estado) ?></span></td>
+                                    <td>
+                                        <?= $this->Html->link(
+                                            'Factura y pago',
+                                            ['action' => 'generarFactura', $cita->id_cita],
+                                            ['class' => 'btn btn-outline-success btn-sm']
+                                        ) ?>
+                                    </td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
@@ -121,32 +128,44 @@ $idUsuario = (string)($datosPerfil['id_usuario'] ?? '—');
         </div>
     </div>
 
-    <!-- Nómina de los 5 recepcionistas autorizados -->
-    <div class="card shadow-sm">
-        <div class="card-header fw-semibold">Recepcionistas Autorizados (5)</div>
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header fw-semibold">
+            <span>Pacientes registrados</span>
+        </div>
         <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-sm table-bordered align-middle mb-0">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Usuario</th>
-                            <th>Correo</th>
-                            <th>Estado</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php $i = 1; foreach ($recepcionistasAutorizados as $rec): ?>
-                            <tr class="<?= strtolower((string)$rec->email) === strtolower($email) ? 'table-primary' : '' ?>">
-                                <td><?= $i++ ?></td>
-                                <td><?= h($rec->usuario) ?></td>
-                                <td><?= h($rec->email) ?></td>
-                                <td><?= $rec->activo ? 'Activo' : 'Inactivo' ?></td>
+            <?php if (!empty($pacientes) && count($pacientes) > 0): ?>
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>DNI</th>
+                                <th>Nombre completo</th>
+                                <th>Teléfono</th>
+                                <th>Correo</th>
                             </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($pacientes as $pac): ?>
+                                <?php
+                                $nombreCompleto = trim(
+                                    ($pac->nombre ?? '') . ' ' .
+                                    ($pac->a_paterno ?? '') . ' ' .
+                                    ($pac->a_materno ?? '')
+                                );
+                                ?>
+                                <tr>
+                                    <td><?= h($pac->dni ?? '—') ?></td>
+                                    <td><?= h($nombreCompleto !== '' ? $nombreCompleto : '—') ?></td>
+                                    <td><?= h($pac->telefono ?? '—') ?></td>
+                                    <td><?= h($pac->email ?? '—') ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php else: ?>
+                <p class="text-muted mb-0">No hay pacientes registrados.</p>
+            <?php endif; ?>
         </div>
     </div>
 </div>

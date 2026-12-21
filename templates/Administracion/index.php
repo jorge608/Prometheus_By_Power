@@ -20,6 +20,7 @@ $configJson = json_encode(
 );
 $recentNotifications = $recentNotifications ?? [];
 $recentPatients = $recentPatients ?? [];
+$recentDoctors = $recentDoctors ?? [];
 $upcomingAppointments = $upcomingAppointments ?? [];
 ?>
 

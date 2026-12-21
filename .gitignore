@@ -5,7 +5,6 @@
 /logs/*
 /tmp/*
 /vendor/*
-/test/*
 
 # OS generated files #
 ######################

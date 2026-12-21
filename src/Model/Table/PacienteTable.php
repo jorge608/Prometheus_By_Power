@@ -40,6 +40,13 @@ class PacienteTable extends Table
         $this->setTable('paciente');
         $this->setDisplayField('dni');
         $this->setPrimaryKey('dni');
+
+        $this->belongsTo('Usuarios', [
+            'className' => 'Usuarios',
+            'foreignKey' => 'idusuario',
+            'targetForeignKey' => 'id_usuario',
+            'joinType' => 'LEFT',
+        ]);
     }
 
     /**

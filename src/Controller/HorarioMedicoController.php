@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use Cake\Event\EventInterface;
+
 /**
  * HorarioMedico Controller
  *
@@ -10,91 +12,82 @@ namespace App\Controller;
  */
 class HorarioMedicoController extends AppController
 {
-    /**
-     * Index method
-     *
-     * @return \Cake\Http\Response|null|void Renders view
-     */
+    public function initialize(): void
+    {
+        parent::initialize();
+        $this->loadComponent('Flash');
+    }
+    public function beforeFilter(EventInterface $event): void
+    {
+        parent::beforeFilter($event);
+
+        $redirect = $this->checkRole(['admin']);
+        if ($redirect) {
+            $this->response = $redirect;
+            $event->stopPropagation();
+        }
+    }
+
     public function index()
     {
-        $query = $this->HorarioMedico->find();
-        $horarioMedico = $this->paginate($query);
+        $this->viewBuilder()->setLayout('admin');
 
+        $query = $this->HorarioMedico->find()
+            ->contain(['Medico'])
+            ->orderBy(['HorarioMedico.dia_semana' => 'ASC', 'HorarioMedico.hora_inicio' => 'ASC']);
+
+        $horarioMedico = $this->paginate($query);
         $this->set(compact('horarioMedico'));
     }
 
-    /**
-     * View method
-     *
-     * @param string|null $id Horario Medico id.
-     * @return \Cake\Http\Response|null|void Renders view
-     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
-     */
     public function view($id = null)
     {
-        $horarioMedicoEntity = $this->HorarioMedico->get($id, contain: []);
-        $this->set(compact('horarioMedicoEntity'));
+        $this->viewBuilder()->setLayout('admin');
+        $horarioMedico = $this->HorarioMedico->get($id, contain: ['Medico']);
+        $this->set(compact('horarioMedico'));
     }
 
-    /**
-     * Add method
-     *
-     * @return \Cake\Http\Response|null|void Redirects on successful add, renders view otherwise.
-     */
     public function add()
     {
-        $horarioMedicoEntity = $this->HorarioMedico->newEmptyEntity();
+        $this->viewBuilder()->setLayout('admin');
+        $horarioMedico = $this->HorarioMedico->newEmptyEntity();
         if ($this->request->is('post')) {
-            $horarioMedicoEntity = $this->HorarioMedico->patchEntity($horarioMedicoEntity, $this->request->getData());
-            if ($this->HorarioMedico->save($horarioMedicoEntity)) {
-                $this->Flash->success(__('The horario medico has been saved.'));
-
+            $horarioMedico = $this->HorarioMedico->patchEntity($horarioMedico, $this->request->getData());
+            if ($this->HorarioMedico->save($horarioMedico)) {
+                $this->Flash->success(__('El horario ha sido guardado.'));
                 return $this->redirect(['action' => 'index']);
             }
-            $this->Flash->error(__('The horario medico could not be saved. Please, try again.'));
+            $this->Flash->error(__('No se pudo guardar el horario.'));
         }
-        $this->set(compact('horarioMedicoEntity'));
+        $medicos = $this->HorarioMedico->Medico->find('list', keyField: 'id_medico', valueField: 'nombre')->all();
+        $this->set(compact('horarioMedico', 'medicos'));
     }
 
-    /**
-     * Edit method
-     *
-     * @param string|null $id Horario Medico id.
-     * @return \Cake\Http\Response|null|void Redirects on successful edit, renders view otherwise.
-     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
-     */
     public function edit($id = null)
     {
-        $horarioMedicoEntity = $this->HorarioMedico->get($id, contain: []);
+        $this->viewBuilder()->setLayout('admin');
+        $horarioMedico = $this->HorarioMedico->get($id, contain: []);
         if ($this->request->is(['patch', 'post', 'put'])) {
-            $horarioMedicoEntity = $this->HorarioMedico->patchEntity($horarioMedicoEntity, $this->request->getData());
-            if ($this->HorarioMedico->save($horarioMedicoEntity)) {
-                $this->Flash->success(__('The horario medico has been saved.'));
-
+            $horarioMedico = $this->HorarioMedico->patchEntity($horarioMedico, $this->request->getData());
+            if ($this->HorarioMedico->save($horarioMedico)) {
+                $this->Flash->success(__('El horario ha sido actualizado.'));
                 return $this->redirect(['action' => 'index']);
             }
-            $this->Flash->error(__('The horario medico could not be saved. Please, try again.'));
+            $this->Flash->error(__('No se pudo actualizar el horario.'));
         }
-        $this->set(compact('horarioMedicoEntity'));
+        $medicos = $this->HorarioMedico->Medico->find('list', keyField: 'id_medico', valueField: 'nombre')->all();
+        $this->set(compact('horarioMedico', 'medicos'));
     }
 
-    /**
-     * Delete method
-     *
-     * @param string|null $id Horario Medico id.
-     * @return \Cake\Http\Response|null Redirects to index.
-     * @throws \Cake\Datasource\Exception\RecordNotFoundException When record not found.
-     */
     public function delete($id = null)
     {
         $this->request->allowMethod(['post', 'delete']);
-        $horarioMedicoEntity = $this->HorarioMedico->get($id);
-        if ($this->HorarioMedico->delete($horarioMedicoEntity)) {
-            $this->Flash->success(__('The horario medico has been deleted.'));
+        $horarioMedico = $this->HorarioMedico->get($id);
+        if ($this->HorarioMedico->delete($horarioMedico)) {
+            $this->Flash->success(__('El horario fue eliminado.'));
         } else {
-            $this->Flash->error(__('The horario medico could not be deleted. Please, try again.'));
+            $this->Flash->error(__('No se pudo eliminar el horario.'));
         }
-
         return $this->redirect(['action' => 'index']);
     }
 }
